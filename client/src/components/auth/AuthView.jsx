@@ -259,7 +259,7 @@ export default function AuthView({ onAuthenticate, onLogin }) {
                 onClick={() => setMode('signup')}
                 className="text-xs text-[#74c9ff] hover:underline"
               >
-                Don't have an account? Create one now
+                Don&apos;t have an account? Create one now
               </button>
             </div>
           </form>

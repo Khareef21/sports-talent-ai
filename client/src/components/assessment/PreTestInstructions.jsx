@@ -133,7 +133,7 @@ export default function PreTestInstructions({
       </div>
 
       <button onClick={onProceed} className="kp-button w-full py-3 text-base">
-        <><AppIcon name="check" size={16} /> I'm Ready — Choose Video Source</>
+        <><AppIcon name="check" size={16} /> I&apos;m Ready — Choose Video Source</>
       </button>
     </div>
   );

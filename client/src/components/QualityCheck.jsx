@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AppIcon from './ui/AppIcon';
 
 const CHECKS = [
@@ -9,11 +9,17 @@ const CHECKS = [
   { key: 'movement_detected', label: 'Movement detected' },
 ];
 
+const EMPTY_EXTRA_CHECKS = [];
 const DELAY_MS = 400; // stagger each check appearance
 
-export default function QualityCheck({ qualityChecks, onPass, onFail, extraChecks = [], errorMessage, isLongJump = false }) {
+export default function QualityCheck({ qualityChecks, onPass, onFail, extraChecks = EMPTY_EXTRA_CHECKS, errorMessage, isLongJump = false }) {
   const [revealed, setRevealed] = useState(0);
   const [done, setDone] = useState(false);
+  const onPassRef = useRef(onPass);
+
+  useEffect(() => {
+    onPassRef.current = onPass;
+  }, [onPass]);
 
   useEffect(() => {
     if (!qualityChecks) return;
@@ -24,21 +30,27 @@ export default function QualityCheck({ qualityChecks, onPass, onFail, extraCheck
     ];
 
     let i = 0;
+    let timeoutId = null;
     const interval = setInterval(() => {
       i += 1;
       setRevealed(i);
       if (i >= visibleChecks.length) {
         clearInterval(interval);
-        setTimeout(() => {
+        timeoutId = setTimeout(() => {
           setDone(true);
           const allPassed = visibleChecks.every((c) => qualityChecks[c.key] !== false);
-          if (allPassed) onPass();
+          if (allPassed) onPassRef.current?.();
         }, 600);
       }
     }, DELAY_MS);
 
-    return () => clearInterval(interval);
-    }, [qualityChecks, extraChecks]);
+    return () => {
+      clearInterval(interval);
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [qualityChecks, extraChecks]);
 
   if (!qualityChecks) {
     return (

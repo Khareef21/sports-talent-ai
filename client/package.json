@@ -1,16 +1,21 @@
 {
-  "name": "sports-talent-ai-client",
+  "name": "client",
   "private": true,
   "scripts": {
     "predev": "node scripts/clean-next.js",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
     "next": "14.2.15",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "@supabase/supabase-js": "2.45.1"
+  },
+  "devDependencies": {
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.15"
   }
 }

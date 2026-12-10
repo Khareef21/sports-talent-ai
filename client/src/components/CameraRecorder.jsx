@@ -26,14 +26,20 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
 
-  // Cleanup on unmount
+  // Cleanup camera stream and recording timer on unmount
   useEffect(() => {
     return () => {
       stopStream();
       clearInterval(timerRef.current);
-      if (videoUrl) URL.revokeObjectURL(videoUrl);
     };
   }, []);
+
+  // Revoke previous or unmounted video object URL
+  useEffect(() => {
+    return () => {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+    };
+  }, [videoUrl]);
 
   const stopStream = () => {
     if (streamRef.current) {

@@ -100,7 +100,7 @@ export default function OverviewTab({ athlete, assessments = [], onStartAssessme
             <div className="mb-3"><AppIcon name="chart" size={34} className="mx-auto text-[#74c9ff]" /></div>
             <h4 className="text-lg font-bold text-white mb-1">No assessments yet</h4>
             <p className="text-sm text-[#a1afc7] max-w-md mx-auto mb-4">
-              You haven't recorded any athletic trials yet. Start your first vertical jump assessment to baseline your performance metrics!
+              You haven&apos;t recorded any athletic trials yet. Start your first vertical jump assessment to baseline your performance metrics!
             </p>
             <button onClick={onStartAssessment} className="kp-button py-2.5 px-5 text-xs">
               Take Your First Assessment →

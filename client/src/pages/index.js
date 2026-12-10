@@ -27,6 +27,11 @@ import {
   findProfile,
 } from '../lib/auth';
 
+const LONG_JUMP_EXTRA_CHECKS = [
+  { key: 'calibration_valid', label: 'Ground plane calibrated' },
+];
+const NO_EXTRA_CHECKS = [];
+
 export default function Home() {
   // ── Authentication State ──
   const [athlete, setAthlete] = useState(null);
@@ -238,11 +243,11 @@ export default function Home() {
     []
   );
 
-  const onQualityPass = () => {
+  const onQualityPass = useCallback(() => {
     if (videoBlob) {
       runAssessment(videoBlob, videoSource);
     }
-  };
+  }, [videoBlob, videoSource, runAssessment]);
 
   const onQualityFail = () => {
     setAssessmentStep('input_method');
@@ -537,8 +542,8 @@ export default function Home() {
                       onFail={onQualityFail}
                       extraChecks={
                         selectedTest === 'LONG_JUMP'
-                          ? [{ key: 'calibration_valid', label: 'Ground plane calibrated' }]
-                          : []
+                          ? LONG_JUMP_EXTRA_CHECKS
+                          : NO_EXTRA_CHECKS
                       }
                       isLongJump={selectedTest === 'LONG_JUMP'}
                       errorMessage={analysisError}

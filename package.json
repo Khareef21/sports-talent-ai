@@ -1,4 +1,15 @@
 {
+  "name": "sports-talent-ai",
+  "private": true,
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=client",
+    "start": "npm run start --workspace=client",
+    "lint": "npm run lint --workspace=client"
+  },
   "dependencies": {
     "lucide-react": "^1.33.0"
   }
