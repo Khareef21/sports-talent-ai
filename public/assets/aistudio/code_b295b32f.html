@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Athletes — Sports Talent AI Scout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0b0a09',
+        'on-bg': '#fff9f2',
+        'surface': '#151311',
+        'on-surface': '#fff9f2',
+        'surface-2': '#1d1a17',
+        'on-surface-2': '#fff9f2',
+        'text': '#fff9f2',
+        'text-muted': '#a8a29e',
+        'outline': '#2a2724',
+        'primary': '#c2410c',
+        'on-primary': '#fff9f2',
+        'primary-deep': '#76220b',
+        'on-primary-deep': '#fff9f2',
+        'amber': '#f59e0b',
+        'on-amber': '#0b0a09',
+        'navy-start': '#0f172a',
+        'on-navy-start': '#fff9f2',
+        'navy-end': '#1e3a8a',
+        'on-navy-end': '#fff9f2',
+        'ok': '#22c55e',
+        'on-ok': '#0b0a09',
+        'warn': '#f59e0b',
+        'on-warn': '#0b0a09',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --surface: #151311;
+      --surface-2: #1d1a17;
+      --border: rgba(255, 249, 242, 0.08);
+      --text: #fff9f2;
+      --text-muted: #a8a29e;
+      --grad-primary: linear-gradient(135deg, #76220b 0%, #c2410c 55%, #f59e0b 100%);
+      --grad-depth: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      --glow: radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.18), transparent 60%);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    body {
+      background: var(--bg) var(--glow) no-repeat;
+      color: var(--text);
+    }
+    .hairline-border {
+      border: 1px solid var(--border);
+    }
+    .btn-grad-primary {
+      background: linear-gradient(135deg, #76220b 0%, #9a3412 60%, #b45309 100%);
+    }
+    .bar-grad-primary {
+      background: var(--grad-primary);
+    }
+    .panel-navy-depth {
+      background: var(--grad-depth);
+    }
+    .row-selected {
+      background-color: var(--surface-2);
+    }
+  </style>
+</head>
+<body class="font-body text-text antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="hairline-border border-t-0 border-x-0 bg-bg">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-surface-2 hairline-border flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px] text-amber">sports_score</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-text">Sports Talent AI Scout</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs">
+          <a href="../demo-mode/DemoMode.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Scout Flow</a>
+          <a href="../athletes/Athletes.html" class="px-3 py-1.5 rounded-md bg-surface-2 hairline-border font-label text-label-sm text-text">Athletes</a>
+          <a href="../performance/Performance.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Performance</a>
+          <a href="../opportunities/Opportunities.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Opportunities</a>
+          <a href="../settings/Settings.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Settings</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted px-3 py-1 rounded-full bg-surface hairline-border tabular-nums">120 Athletes</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Page Title + Search/Filters + Add Athlete -->
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber uppercase">Roster &amp; Combine Profiles</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text">Athletes</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-text-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="athlete-search" type="search" placeholder="Search by name..." class="bg-surface hairline-border rounded-md pl-9 pr-3 py-2 font-body text-body-md text-text placeholder:text-text-muted focus:border-amber focus:ring-0 w-56">
+          </div>
+
+          <select id="filter-sport" aria-label="Filter by sport" class="bg-surface hairline-border rounded-md px-3 py-2 font-label text-label-sm text-text focus:border-amber focus:ring-0">
+            <option value="all">All Sports</option>
+            <option value="Basketball">Basketball</option>
+            <option value="Track">Track &amp; Field</option>
+            <option value="Volleyball">Volleyball</option>
+          </select>
+
+          <select id="filter-age" aria-label="Filter by age category" class="bg-surface hairline-border rounded-md px-3 py-2 font-label text-label-sm text-text focus:border-amber focus:ring-0">
+            <option value="all">All Ages</option>
+            <option value="U18">U18 (15–17)</option>
+            <option value="U23">U23 (18–22)</option>
+          </select>
+
+          <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="btn-grad-primary inline-flex items-center gap-gutter-xs px-4 py-2 rounded-md text-on-primary transition-opacity duration-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Athlete</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 12-Col Directory + Profile Inspector -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left 7 Cols: Athlete Directory Table -->
+        <div class="lg:col-span-7 bg-surface hairline-border rounded-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md hairline-border border-t-0 border-x-0 flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-text">Athlete Directory</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">Showing 6 of 120</span>
+          </div>
+
+          <div class="divide-y divide-[rgba(255,249,242,0.08)]">
+            <!-- Row 1 (Selected) -->
+            <button type="button" data-athlete="marcus" class="athlete-row row-selected w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface hairline-border flex items-center justify-center font-mono text-mono-sm text-amber">MV</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Marcus Vance</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Basketball · U23 (19 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">34.2 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-ok">+1.8 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">14 tests</span>
+              </div>
+            </button>
+
+            <!-- Row 2 -->
+            <button type="button" data-athlete="elena" class="athlete-row w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface-2 hairline-border flex items-center justify-center font-mono text-mono-sm text-text">ER</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Elena Rostova</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Volleyball · U23 (20 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">29.8 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-ok">+1.2 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">11 tests</span>
+              </div>
+            </button>
+
+            <!-- Row 3 -->
+            <button type="button" data-athlete="devon" class="athlete-row w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface-2 hairline-border flex items-center justify-center font-mono text-mono-sm text-text">DB</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Devon Brooks</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Track &amp; Field · U18 (17 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">31.5 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-ok">+2.1 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">9 tests</span>
+              </div>
+            </button>
+
+            <!-- Row 4 -->
+            <button type="button" data-athlete="kai" class="athlete-row w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface-2 hairline-border flex items-center justify-center font-mono text-mono-sm text-text">KT</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Kai Takahashi</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Basketball · U18 (16 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">28.4 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">+0.4 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">7 tests</span>
+              </div>
+            </button>
+
+            <!-- Row 5 -->
+            <button type="button" data-athlete="nia" class="athlete-row w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface-2 hairline-border flex items-center justify-center font-mono text-mono-sm text-text">NO</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Nia Okafor</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Track &amp; Field · U23 (21 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">30.9 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-ok">+1.5 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">19 tests</span>
+              </div>
+            </button>
+
+            <!-- Row 6 -->
+            <button type="button" data-athlete="lucas" class="athlete-row w-full px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md text-left hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-full bg-surface-2 hairline-border flex items-center justify-center font-mono text-mono-sm text-text">LM</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Lucas Meyer</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Volleyball · U18 (17 yrs)</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-lg">
+                <div class="text-right">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums block">32.1 in</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-ok">+0.9 in trend</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">12 tests</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Selected Athlete Profile + DNA + Assessment History -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <!-- Profile Header Card (Navy Depth) -->
+          <div class="panel-navy-depth hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span id="profile-initials" class="w-12 h-12 rounded-md bg-bg/60 hairline-border flex items-center justify-center font-mono text-mono-lg text-amber">MV</span>
+                <div class="flex flex-col">
+                  <h2 id="profile-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Marcus Vance</h2>
+                  <span id="profile-meta" data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Basketball · Guard · U23 Male</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-bg/60 hairline-border font-mono text-mono-sm text-ok tabular-nums">91st PCTL</span>
+            </div>
+
+            <!-- Athlete DNA / Physical Attributes -->
+            <div class="grid grid-cols-4 gap-gutter-sm pt-gutter-sm hairline-border border-b-0 border-x-0">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted block">Height</span>
+                <span class="font-mono text-mono-sm text-text tabular-nums">191 cm</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted block">Mass</span>
+                <span class="font-mono text-mono-sm text-text tabular-nums">84 kg</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted block">Reach</span>
+                <span class="font-mono text-mono-sm text-text tabular-nums">248 cm</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted block">Peak VJ</span>
+                <span id="profile-vj" class="font-mono text-mono-sm text-amber tabular-nums">34.2 in</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Progress -->
+          <div class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-text">Performance Progress</h3>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">+5.6% (90d)</span>
+            </div>
+            <div class="grid grid-cols-6 gap-gutter-xs items-end h-20 pt-gutter-sm">
+              <div class="bg-surface-2 rounded-sm h-10"></div>
+              <div class="bg-surface-2 rounded-sm h-12"></div>
+              <div class="bg-surface-2 rounded-sm h-11"></div>
+              <div class="bg-surface-2 rounded-sm h-14"></div>
+              <div class="bg-surface-2 rounded-sm h-16"></div>
+              <div class="bar-grad-primary rounded-sm h-20"></div>
+            </div>
+            <div class="flex justify-between font-mono text-mono-sm text-text-muted tabular-nums">
+              <span>Oct</span>
+              <span>Nov</span>
+              <span>Dec (34.2 in)</span>
+            </div>
+          </div>
+
+          <!-- Assessment History -->
+          <div class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-text">Assessment History</h3>
+              <a href="../results/Results.html" class="font-label text-label-sm text-amber hover:underline">Latest Report</a>
+            </div>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li class="bg-surface-2 hairline-border rounded px-3 py-2 flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-text">CMJ Combine Test</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text tabular-nums">34.2 in · 642 ms</span>
+              </li>
+              <li class="bg-surface-2 hairline-border rounded px-3 py-2 flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-text">Approach Vertical</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">36.1 in · 660 ms</span>
+              </li>
+              <li class="bg-surface-2 hairline-border rounded px-3 py-2 flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-text">CMJ Baseline</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">32.4 in · 624 ms</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const profiles = {
+        marcus: { initials: 'MV', name: 'Marcus Vance', meta: 'Basketball · Guard · U23 Male', vj: '34.2 in' },
+        elena: { initials: 'ER', name: 'Elena Rostova', meta: 'Volleyball · Outside · U23 Female', vj: '29.8 in' },
+        devon: { initials: 'DB', name: 'Devon Brooks', meta: 'Track & Field · Jumper · U18 Male', vj: '31.5 in' },
+        kai: { initials: 'KT', name: 'Kai Takahashi', meta: 'Basketball · Point · U18 Male', vj: '28.4 in' },
+        nia: { initials: 'NO', name: 'Nia Okafor', meta: 'Track & Field · Sprinter · U23 Female', vj: '30.9 in' },
+        lucas: { initials: 'LM', name: 'Lucas Meyer', meta: 'Volleyball · Middle · U18 Male', vj: '32.1 in' }
+      };
+      const rows = document.querySelectorAll('.athlete-row');
+      rows.forEach((row) => {
+        row.addEventListener('click', () => {
+          rows.forEach((r) => r.classList.remove('row-selected'));
+          row.classList.add('row-selected');
+          const p = profiles[row.dataset.athlete];
+          if (p) {
+            document.getElementById('profile-initials').textContent = p.initials;
+            document.getElementById('profile-name').textContent = p.name;
+            document.getElementById('profile-meta').textContent = p.meta;
+            document.getElementById('profile-vj').textContent = p.vj;
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

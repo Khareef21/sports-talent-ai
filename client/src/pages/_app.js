@@ -52,6 +52,7 @@ export default function App({ Component, pageProps }) {
         <title>AthleteX</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="AthleteX — Kinetic Precision athlete assessment platform" />
+        <link rel="icon" href="/assets/aistudio/image_7910f4bf.png" />
       </Head>
       <Script src="https://cdn.tailwindcss.com" strategy="beforeInteractive" />
       <Component {...pageProps} />

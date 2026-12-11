@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance — Sports Talent AI Scout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0b0a09',
+        'on-bg': '#fff9f2',
+        'surface': '#151311',
+        'on-surface': '#fff9f2',
+        'surface-2': '#1d1a17',
+        'on-surface-2': '#fff9f2',
+        'text': '#fff9f2',
+        'text-muted': '#a8a29e',
+        'outline': '#2a2724',
+        'primary': '#c2410c',
+        'on-primary': '#fff9f2',
+        'primary-deep': '#76220b',
+        'on-primary-deep': '#fff9f2',
+        'amber': '#f59e0b',
+        'on-amber': '#0b0a09',
+        'navy-start': '#0f172a',
+        'on-navy-start': '#fff9f2',
+        'navy-end': '#1e3a8a',
+        'on-navy-end': '#fff9f2',
+        'ok': '#22c55e',
+        'on-ok': '#0b0a09',
+        'warn': '#f59e0b',
+        'on-warn': '#0b0a09',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --surface: #151311;
+      --surface-2: #1d1a17;
+      --border: rgba(255, 249, 242, 0.08);
+      --text: #fff9f2;
+      --text-muted: #a8a29e;
+      --grad-primary: linear-gradient(135deg, #76220b 0%, #c2410c 55%, #f59e0b 100%);
+      --grad-depth: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      --glow: radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.18), transparent 60%);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    body {
+      background: var(--bg) var(--glow) no-repeat;
+      color: var(--text);
+    }
+    .hairline-border {
+      border: 1px solid var(--border);
+    }
+    .btn-grad-primary {
+      background: linear-gradient(135deg, #76220b 0%, #9a3412 60%, #b45309 100%);
+    }
+    .bar-grad-primary {
+      background: var(--grad-primary);
+    }
+    .panel-navy-depth {
+      background: var(--grad-depth);
+    }
+  </style>
+</head>
+<body class="font-body text-text antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="hairline-border border-t-0 border-x-0 bg-bg">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-surface-2 hairline-border flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px] text-amber">sports_score</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-text">Sports Talent AI Scout</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs">
+          <a href="../demo-mode/DemoMode.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Scout Flow</a>
+          <a href="../athletes/Athletes.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Athletes</a>
+          <a href="../performance/Performance.html" class="px-3 py-1.5 rounded-md bg-surface-2 hairline-border font-label text-label-sm text-text">Performance</a>
+          <a href="../opportunities/Opportunities.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Opportunities</a>
+          <a href="../settings/Settings.html" class="px-3 py-1.5 rounded-md font-label text-label-sm text-text-muted hover:text-text transition-colors duration-state-change">Settings</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-surface hairline-border text-ok">
+            <span class="w-2 h-2 rounded-full bg-ok"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified Cohort Data</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Page Title + Filter Controls -->
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber uppercase">Longitudinal Telemetry</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text">Performance Trends &amp; Comparisons</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select aria-label="Select athlete" class="bg-surface hairline-border rounded-md px-3 py-2 font-label text-label-sm text-text focus:border-amber focus:ring-0">
+            <option selected>Marcus Vance (U23 · 14 sessions)</option>
+            <option>Elena Rostova (U23 · 11 sessions)</option>
+            <option>Devon Brooks (U18 · 9 sessions)</option>
+          </select>
+          <select aria-label="Select comparison age group" class="bg-surface hairline-border rounded-md px-3 py-2 font-label text-label-sm text-text focus:border-amber focus:ring-0">
+            <option selected>Compare: U23 Male Combine</option>
+            <option>Compare: U18 Male Varsity</option>
+            <option>Compare: U23 Female Combine</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Top Summary KPIs -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article class="panel-navy-depth hairline-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber uppercase">Vertical Jump Peak</span>
+          <p data-design-text-token="display-lg" class="font-display text-display-lg text-text tabular-nums">34.2 in</p>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">+1.8 in vs 90d avg</span>
+        </article>
+
+        <article class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted uppercase">Broad / Long Jump</span>
+          <p data-design-text-token="display-lg" class="font-display text-display-lg text-text tabular-nums">118.4 in</p>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">+3.2 in vs baseline</span>
+        </article>
+
+        <article class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted uppercase">Age-Group Delta</span>
+          <p data-design-text-token="display-lg" class="font-display text-display-lg text-text tabular-nums">+7.8 in</p>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">vs 26.4 in U23 avg</span>
+        </article>
+
+        <article class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted uppercase">Verified Sessions</span>
+          <p data-design-text-token="display-lg" class="font-display text-display-lg text-text tabular-nums">14</p>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">100% quality pass</span>
+        </article>
+      </section>
+
+      <!-- Trend Charts Row: Vertical Jump Trends + Long Jump Trends -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Vertical-Jump Trends Chart -->
+        <article class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Vertical-Jump Trends</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Countermovement jump (in) across last 6 verified sessions</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber tabular-nums">MAX 34.2 in</span>
+          </header>
+
+          <svg viewBox="0 0 540 180" class="w-full h-44" role="img" aria-label="Vertical jump trend chart">
+            <line x1="36" y1="30" x2="520" y2="30" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <line x1="36" y1="80" x2="520" y2="80" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <line x1="36" y1="130" x2="520" y2="130" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <text x="0" y="34" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">35&#34;</text>
+            <text x="0" y="84" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">32&#34;</text>
+            <text x="0" y="134" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">29&#34;</text>
+
+            <!-- Age-Group Baseline Dashed -->
+            <line x1="36" y1="115" x2="520" y2="115" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="6 6"></line>
+
+            <!-- Trend Line -->
+            <polyline fill="none" stroke="#f59e0b" stroke-width="3" points="56,112 146,102 236,88 326,74 416,62 504,42"></polyline>
+            <circle cx="56" cy="112" r="5" fill="#fff9f2" stroke="#c2410c" stroke-width="2"></circle>
+            <circle cx="146" cy="102" r="5" fill="#fff9f2" stroke="#c2410c" stroke-width="2"></circle>
+            <circle cx="236" cy="88" r="5" fill="#fff9f2" stroke="#c2410c" stroke-width="2"></circle>
+            <circle cx="326" cy="74" r="5" fill="#fff9f2" stroke="#c2410c" stroke-width="2"></circle>
+            <circle cx="416" cy="62" r="5" fill="#fff9f2" stroke="#c2410c" stroke-width="2"></circle>
+            <circle cx="504" cy="42" r="6" fill="#f59e0b" stroke="#0b0a09" stroke-width="2"></circle>
+
+            <text x="46" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S09</text>
+            <text x="136" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S10</text>
+            <text x="226" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S11</text>
+            <text x="316" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S12</text>
+            <text x="406" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S13</text>
+            <text x="494" y="164" fill="#fff9f2" font-family="Spline Sans Mono, monospace" font-size="11">S14</text>
+          </svg>
+        </article>
+
+        <!-- Long-Jump Trends Chart -->
+        <article class="bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Long-Jump Trends</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Standing broad jump distance (in) across verified sessions</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">MAX 118.4 in</span>
+          </header>
+
+          <svg viewBox="0 0 540 180" class="w-full h-44" role="img" aria-label="Long jump trend chart">
+            <line x1="40" y1="30" x2="520" y2="30" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <line x1="40" y1="80" x2="520" y2="80" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <line x1="40" y1="130" x2="520" y2="130" stroke="rgba(255,249,242,0.08)" stroke-width="1"></line>
+            <text x="0" y="34" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">120&#34;</text>
+            <text x="0" y="84" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">114&#34;</text>
+            <text x="0" y="134" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">108&#34;</text>
+
+            <polyline fill="none" stroke="#22c55e" stroke-width="3" points="60,118 150,110 240,98 330,90 420,68 504,48"></polyline>
+            <circle cx="60" cy="118" r="5" fill="#fff9f2" stroke="#22c55e" stroke-width="2"></circle>
+            <circle cx="150" cy="110" r="5" fill="#fff9f2" stroke="#22c55e" stroke-width="2"></circle>
+            <circle cx="240" cy="98" r="5" fill="#fff9f2" stroke="#22c55e" stroke-width="2"></circle>
+            <circle cx="330" cy="90" r="5" fill="#fff9f2" stroke="#22c55e" stroke-width="2"></circle>
+            <circle cx="420" cy="68" r="5" fill="#fff9f2" stroke="#22c55e" stroke-width="2"></circle>
+            <circle cx="504" cy="48" r="6" fill="#22c55e" stroke="#0b0a09" stroke-width="2"></circle>
+
+            <text x="50" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S09</text>
+            <text x="140" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S10</text>
+            <text x="230" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S11</text>
+            <text x="320" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S12</text>
+            <text x="410" y="164" fill="#a8a29e" font-family="Spline Sans Mono, monospace" font-size="11">S13</text>
+            <text x="494" y="164" fill="#fff9f2" font-family="Spline Sans Mono, monospace" font-size="11">S14</text>
+          </svg>
+        </article>
+      </section>
+
+      <!-- Athlete & Age-Group Comparisons + Performance History -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Left 6 Cols: Athlete & Age-Group Comparisons -->
+        <article class="lg:col-span-6 bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Athlete &amp; Age-Group Comparison</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Min 5 sessions</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-amber">Marcus Vance (14 tests)</span>
+                <span class="text-text">34.2 in</span>
+              </div>
+              <div class="w-full h-2.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bar-grad-primary rounded-full" style="width: 90%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-text">Lucas Meyer (12 tests)</span>
+                <span class="text-text-muted">32.1 in</span>
+              </div>
+              <div class="w-full h-2.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-navy-end rounded-full" style="width: 82%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-text">Devon Brooks (9 tests)</span>
+                <span class="text-text-muted">31.5 in</span>
+              </div>
+              <div class="w-full h-2.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-navy-end rounded-full" style="width: 78%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-text-muted">U23 Male Cohort Avg</span>
+                <span class="text-text-muted">26.4 in</span>
+              </div>
+              <div class="w-full h-2.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-text-muted/40 rounded-full" style="width: 64%;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right 6 Cols: Performance History Table -->
+        <article class="lg:col-span-6 bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Performance History</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">60 FPS · Verified</span>
+          </header>
+
+          <div class="divide-y divide-[rgba(255,249,242,0.08)]">
+            <div class="py-2.5 flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-text">Dec 11 · CMJ #14</span>
+              <span class="text-amber">34.2 in</span>
+              <span class="text-text-muted">642 ms</span>
+              <span class="text-ok">54.8 W/kg</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-text">Dec 04 · Broad #13</span>
+              <span class="text-text">118.4 in</span>
+              <span class="text-text-muted">588 ms</span>
+              <span class="text-ok">53.1 W/kg</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-text">Nov 27 · CMJ #12</span>
+              <span class="text-text">33.1 in</span>
+              <span class="text-text-muted">630 ms</span>
+              <span class="text-text-muted">52.4 W/kg</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-text">Nov 19 · CMJ #11</span>
+              <span class="text-text">32.6 in</span>
+              <span class="text-text-muted">625 ms</span>
+              <span class="text-text-muted">51.9 W/kg</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

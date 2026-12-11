@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality Check — Sports Talent AI Scout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0b0a09',
+        'on-bg': '#fff9f2',
+        'surface': '#151311',
+        'on-surface': '#fff9f2',
+        'surface-2': '#1d1a17',
+        'on-surface-2': '#fff9f2',
+        'text': '#fff9f2',
+        'text-muted': '#a8a29e',
+        'outline': '#2a2724',
+        'primary': '#c2410c',
+        'on-primary': '#fff9f2',
+        'primary-deep': '#76220b',
+        'on-primary-deep': '#fff9f2',
+        'amber': '#f59e0b',
+        'on-amber': '#0b0a09',
+        'navy-start': '#0f172a',
+        'on-navy-start': '#fff9f2',
+        'navy-end': '#1e3a8a',
+        'on-navy-end': '#fff9f2',
+        'ok': '#22c55e',
+        'on-ok': '#0b0a09',
+        'warn': '#f59e0b',
+        'on-warn': '#0b0a09',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --surface: #151311;
+      --surface-2: #1d1a17;
+      --border: rgba(255, 249, 242, 0.08);
+      --text: #fff9f2;
+      --text-muted: #a8a29e;
+      --grad-primary: linear-gradient(135deg, #76220b 0%, #c2410c 55%, #f59e0b 100%);
+      --grad-depth: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      --glow: radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.18), transparent 60%);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    body {
+      background: var(--bg) var(--glow) no-repeat;
+      color: var(--text);
+    }
+    .hairline-border {
+      border: 1px solid var(--border);
+    }
+    .btn-grad-primary {
+      background: linear-gradient(135deg, #76220b 0%, #9a3412 60%, #b45309 100%);
+    }
+  </style>
+</head>
+<body class="font-body text-text antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="hairline-border border-t-0 border-x-0 bg-bg">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-surface-2 hairline-border flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px] text-amber">sports_score</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-text">Sports Talent AI Scout</span>
+        </div>
+
+        <nav aria-label="Evaluation flow" class="flex items-center gap-gutter-sm">
+          <a href="../demo-mode/DemoMode.html" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-md text-text-muted hover:text-text transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Demo Mode</span>
+          </a>
+          <span class="material-symbols-outlined text-[16px] text-text-muted">chevron_right</span>
+          <a href="../quality-check/QualityCheck.html" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-md bg-surface-2 hairline-border text-text">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber tabular-nums">2</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Quality Check</span>
+          </a>
+          <span class="material-symbols-outlined text-[16px] text-text-muted">chevron_right</span>
+          <a href="../results/Results.html" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-md text-text-muted hover:text-text transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Results</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-surface hairline-border text-ok">
+            <span class="w-2 h-2 rounded-full bg-ok"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Pose Locked · 98.4%</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Page Title & Overlay Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber uppercase">Step 2 · Pose Verification &amp; Framing</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text">Quality Check — Camera &amp; Skeleton Overlay</h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="toggle-skeleton" type="button" class="bg-surface-2 hairline-border inline-flex items-center gap-gutter-xs px-3 py-2 rounded-md text-text hover:bg-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-amber">accessibility_new</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Skeleton: ON</span>
+          </button>
+          <button id="toggle-labels" type="button" class="bg-surface hairline-border inline-flex items-center gap-gutter-xs px-3 py-2 rounded-md text-text-muted hover:text-text transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">pin</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Joint IDs: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 12-Col Viewport + Verification Gate -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left 8 Cols: Video / Camera Viewport with Pose Skeleton -->
+        <div class="lg:col-span-8 bg-surface hairline-border rounded-md overflow-hidden flex flex-col">
+          <div class="relative w-full aspect-video bg-bg overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWyqdX1RxW5R9goBPrihGl2o1c7v3Lu8rVk82CymrO3ZQkrussEvkIePeNLs1AERtUsx0Z3-Xst2k7ep2sSQ34pBYy5-387ww4d57xNUxdq-2HR5VJjDsVqiQN9oBtmGSwU3KMFFDxXHy3Q06NrqyCSeKjTcxyj2Ab5KGV04facqbQZFhJt9mEgTaWXGTB07qxI-RqtJMAVksQ_OQAJam9jqy_Z9Qf88dq3QZtm5iRnr4e5ifzCkEsaxEnC65Ckw" alt="Athlete performing vertical jump inside combine tracking zone" class="w-full h-full object-cover">
+
+            <!-- Subtle Calibration Grid & Framing Brackets -->
+            <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              <!-- Corner Calibration Brackets -->
+              <path d="M 80 120 L 80 60 L 140 60" fill="none" stroke="rgba(255,249,242,0.35)" stroke-width="2"></path>
+              <path d="M 1460 60 L 1520 60 L 1520 120" fill="none" stroke="rgba(255,249,242,0.35)" stroke-width="2"></path>
+              <path d="M 80 780 L 80 840 L 140 840" fill="none" stroke="rgba(255,249,242,0.35)" stroke-width="2"></path>
+              <path d="M 1460 840 L 1520 840 L 1520 780" fill="none" stroke="rgba(255,249,242,0.35)" stroke-width="2"></path>
+
+              <!-- Ground Reference Plane -->
+              <line x1="280" y1="785" x2="1320" y2="785" stroke="rgba(34,197,94,0.45)" stroke-width="2" stroke-dasharray="8 8"></line>
+            </svg>
+
+            <!-- 17-Keypoint Pose Skeleton Overlay -->
+            <svg id="pose-skeleton-svg" viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" aria-label="17-keypoint AI pose skeleton overlay">
+              <!-- Bone Connections -->
+              <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.92">
+                <!-- Head to Neck -->
+                <line x1="818" y1="205" x2="818" y2="262"></line>
+                <!-- Shoulders -->
+                <line x1="795" y1="272" x2="840" y2="274"></line>
+                <!-- Right Arm (reaching up) -->
+                <line x1="795" y1="272" x2="762" y2="165"></line>
+                <line x1="762" y1="165" x2="742" y2="62"></line>
+                <!-- Left Arm (bent) -->
+                <line x1="840" y1="274" x2="788" y2="345"></line>
+                <line x1="788" y1="345" x2="736" y2="340"></line>
+                <!-- Torso -->
+                <line x1="795" y1="272" x2="788" y2="425"></line>
+                <line x1="840" y1="274" x2="838" y2="425"></line>
+                <line x1="788" y1="425" x2="838" y2="425"></line>
+                <!-- Right Leg -->
+                <line x1="788" y1="425" x2="806" y2="562" stroke="#22c55e"></line>
+                <line x1="806" y1="562" x2="842" y2="690" stroke="#22c55e"></line>
+                <!-- Left Leg -->
+                <line x1="838" y1="425" x2="852" y2="558" stroke="#22c55e"></line>
+                <line x1="852" y1="558" x2="896" y2="692" stroke="#22c55e"></line>
+              </g>
+
+              <!-- Keypoint Nodes -->
+              <g fill="#fff9f2" stroke="#0b0a09" stroke-width="2.5">
+                <circle cx="818" cy="205" r="7"></circle>
+                <circle cx="818" cy="262" r="7"></circle>
+                <circle cx="795" cy="272" r="7"></circle>
+                <circle cx="762" cy="165" r="7"></circle>
+                <circle cx="742" cy="62" r="7"></circle>
+                <circle cx="840" cy="274" r="7"></circle>
+                <circle cx="788" cy="345" r="7"></circle>
+                <circle cx="736" cy="340" r="7"></circle>
+                <circle cx="788" cy="425" r="7"></circle>
+                <circle cx="838" cy="425" r="7"></circle>
+                <circle cx="806" cy="562" r="7"></circle>
+                <circle cx="852" cy="558" r="7"></circle>
+                <circle cx="842" cy="690" r="7"></circle>
+                <circle cx="896" cy="692" r="7"></circle>
+              </g>
+
+              <!-- Joint Index Labels -->
+              <g id="pose-joint-labels" fill="#f59e0b" font-family="Spline Sans Mono, monospace" font-size="16" font-weight="600">
+                <text x="830" y="205">0</text>
+                <text x="830" y="260">1</text>
+                <text x="774" y="274">2</text>
+                <text x="740" y="165">3</text>
+                <text x="720" y="68">4</text>
+                <text x="854" y="276">5</text>
+                <text x="798" y="362">6</text>
+                <text x="714" y="344">7</text>
+                <text x="764" y="428">8</text>
+                <text x="852" y="428">11</text>
+                <text x="782" y="566">9</text>
+                <text x="866" y="562">12</text>
+                <text x="818" y="694">10</text>
+                <text x="910" y="696">13</text>
+              </g>
+            </svg>
+
+            <!-- Top-Left HUD Pill -->
+            <div class="absolute top-gutter-md left-gutter-md flex items-center gap-gutter-sm">
+              <span class="bg-bg/85 hairline-border px-3 py-1 rounded-md font-mono text-mono-sm text-text tabular-nums">CAM 01 · 60 FPS · 1080p</span>
+            </div>
+            <!-- Bottom-Left Take-off / Apex Indicator -->
+            <div class="absolute bottom-gutter-md left-gutter-md flex items-center gap-gutter-sm">
+              <span class="bg-bg/85 hairline-border px-3 py-1 rounded-md font-mono text-mono-sm text-ok tabular-nums">APEX FRAME #142 · 0.642s</span>
+            </div>
+          </div>
+
+          <!-- Timeline Scrubber Bar -->
+          <div class="px-gutter-lg py-gutter-md bg-surface hairline-border border-b-0 border-x-0 flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">00:01.8</span>
+            <div class="flex-1 h-2 bg-surface-2 rounded-full overflow-hidden hairline-border">
+              <div class="h-full w-2/3 btn-grad-primary rounded-full"></div>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">00:04.2</span>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Quality Check Verification Gate -->
+        <aside class="lg:col-span-4 bg-surface hairline-border rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text">Verification Gate</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ok tabular-nums">4/4 PASS</span>
+          </header>
+
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="bg-surface-2 hairline-border rounded p-3 flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Full Body in Frame</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Head-to-ankle margin &gt; 8%</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-ok">check_circle</span>
+            </li>
+
+            <li class="bg-surface-2 hairline-border rounded p-3 flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Keypoint Confidence</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">98.4% avg · 17/17 locked</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-ok">check_circle</span>
+            </li>
+
+            <li class="bg-surface-2 hairline-border rounded p-3 flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Camera Tilt &amp; Angle</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">2.1° horizon · side-45°</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-ok">check_circle</span>
+            </li>
+
+            <li class="bg-surface-2 hairline-border rounded p-3 flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-text">Shutter &amp; Lighting</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">Low blur · 1/250s equiv.</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-ok">check_circle</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-sm hairline-border border-b-0 border-x-0">
+            <a href="../results/Results.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="btn-grad-primary w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md text-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Analyze Jump &amp; View Results</span>
+            </a>
+
+            <a href="../demo-mode/DemoMode.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="bg-surface-2 hairline-border w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md text-text transition-colors duration-state-change ease-state-change hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Change Input Clip</span>
+            </a>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const skelBtn = document.getElementById('toggle-skeleton');
+      const lblBtn = document.getElementById('toggle-labels');
+      const skelSvg = document.getElementById('pose-skeleton-svg');
+      const lblGroup = document.getElementById('pose-joint-labels');
+      let skelOn = true;
+      let lblOn = true;
+
+      skelBtn.addEventListener('click', () => {
+        skelOn = !skelOn;
+        skelSvg.classList.toggle('hidden', !skelOn);
+        skelBtn.querySelector('[data-design-text-token="label-sm"]').textContent = skelOn ? 'Skeleton: ON' : 'Skeleton: OFF';
+      });
+
+      lblBtn.addEventListener('click', () => {
+        lblOn = !lblOn;
+        lblGroup.classList.toggle('hidden', !lblOn);
+        lblBtn.querySelector('[data-design-text-token="label-sm"]').textContent = lblOn ? 'Joint IDs: ON' : 'Joint IDs: OFF';
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,33 +1,11 @@
 import React, { useState } from 'react';
 import AppIcon from '../ui/AppIcon';
+import BrandLogo from '../ui/BrandLogo';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: 'chart' },
-  { id: 'athletes', label: 'Athlete Pool', icon: 'users' },
-  { id: 'reports', label: 'Reports', icon: 'report' },
-  { id: 'watchlist', label: 'Watchlist', icon: 'star' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
-];
+import { ALL_NAV_ITEMS } from './NavigationSidebar';
 
-function AthleteXLogo() {
-  return (
-    <svg viewBox="0 0 92 92" className="kp-brand-logo-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="athletex-blue-scout" x1="0%" x2="100%" y1="0%" y2="100%">
-          <stop offset="0%" stopColor="#7be3ff" />
-          <stop offset="45%" stopColor="#2fb5ff" />
-          <stop offset="100%" stopColor="#1788ff" />
-        </linearGradient>
-      </defs>
-      <path d="M19 70L44 16H51L72 70H60L54 55H41L35 70H19ZM43 47H52L47 33L43 47Z" fill="url(#athletex-blue-scout)" />
-      <path d="M30 63L48 42L59 55L64 50L84 71L75 80L55 60L44 72L30 63Z" fill="url(#athletex-blue-scout)" opacity="0.9"/>
-      <path d="M48 25L41 36H54L48 25Z" fill="#09233a" opacity="0.8"/>
-      <path d="M18 20C28 25 32 31 36 40C26 46 18 52 12 60C10 42 11 30 18 20Z" fill="#0d2948" opacity="0.9"/>
-      <circle cx="49" cy="22" r="5" fill="#0b1c2d" opacity="0.8"/>
-      <path d="M43 30C47 30 49 31 52 33C53 39 53 46 50 52C48 49 46 47 43 45C42 39 42 34 43 30Z" fill="#0b1c2d" opacity="0.8"/>
-    </svg>
-  );
-}
+const NAV_ITEMS = ALL_NAV_ITEMS;
+
 
 function EmptyState({ icon, title, description, action }) {
   return (
@@ -49,8 +27,8 @@ export default function ScoutDashboard({ scout, onLogout }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between min-h-16 py-2 gap-4">
             <div className="flex items-center gap-3 shrink-0">
-              <div className="kp-brand-mark" style={{ width: 46, height: 46, borderRadius: 14 }}>
-                <AthleteXLogo />
+              <div className="rounded-xl overflow-hidden border border-[#1d2a3d] bg-black shrink-0">
+                <BrandLogo width={72} height={48} priority />
               </div>
               <div className="kp-brand-stack" style={{ transform: 'translateY(-1px)' }}>
                 <h1 className="kp-brand-name text-base" style={{ fontSize: '1.02rem' }}>AthleteX</h1>

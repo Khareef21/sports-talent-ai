@@ -6,9 +6,9 @@ import AssessmentReport from '../components/AssessmentReport';
 import AuthView from '../components/auth/AuthView';
 import PreTestInstructions from '../components/assessment/PreTestInstructions';
 import AthleteNavHeader from '../components/dashboard/AthleteNavHeader';
+import NavigationSidebar from '../components/dashboard/NavigationSidebar';
 import OverviewTab from '../components/dashboard/OverviewTab';
-import AthleteDNATab from '../components/dashboard/AthleteDNATab';
-import ProgressHistoryTab from '../components/dashboard/ProgressHistoryTab';
+import AthletesDirectoryTab from '../components/dashboard/AthletesDirectoryTab';
 import ProfileSettingsTab from '../components/dashboard/ProfileSettingsTab';
 import ScoutWorkspace from '../components/dashboard/ScoutWorkspace';
 import AthleteProfileTab from '../components/dashboard/AthleteProfileTab';
@@ -16,6 +16,7 @@ import AthletePerformanceTab from '../components/dashboard/AthletePerformanceTab
 import AthleteOpportunitiesTab from '../components/dashboard/AthleteOpportunitiesTab';
 import Footer from '../components/layout/Footer';
 import AppIcon from '../components/ui/AppIcon';
+import BrandLogo from '../components/ui/BrandLogo';
 
 import { API_BASE, parseApiError } from '../lib/api';
 import {
@@ -41,7 +42,7 @@ export default function Home() {
   // ── Navigation & View State ──
   // View mode: 'dashboard' | 'assessment_flow' | 'view_report'
   const [viewMode, setViewMode] = useState('dashboard');
-  const [activeTab, setActiveTab] = useState('overview'); // overview | assessments | performance | athlete_dna | progress | profile | opportunities | settings
+  const [activeTab, setActiveTab] = useState('overview'); // overview | athletes | assessments | performance | opportunities | settings | profile
 
   // ── Assessment Workflow State ──
   // Workflow step: 'select_test' | 'instructions' | 'input_method' | 'record' | 'upload' | 'quality_check' | 'analyzing' | 'results'
@@ -55,6 +56,7 @@ export default function Home() {
   const [refWidthM, setRefWidthM] = useState(1.0);
   const [refHeightM, setRefHeightM] = useState(0.5);
   const [demoMode, setDemoMode] = useState(true);
+  const [demoSample, setDemoSample] = useState(null);
 
   // Load authenticated athlete on mount
   useEffect(() => {
@@ -107,6 +109,7 @@ export default function Home() {
     setSelectedTest(testType);
     setAssessmentStep('select_test');
     setVideoBlob(null);
+    setDemoSample(null);
     setQualityChecks(null);
     setAnalysisError(null);
     setCurrentReport(null);
@@ -119,7 +122,25 @@ export default function Home() {
   };
 
   const handleProceedFromInstructions = () => {
+    setDemoSample(null);
     setAssessmentStep('input_method');
+  };
+
+  const handleRunDemoSample = (source, cohortParams) => {
+    setVideoBlob(null);
+    setVideoSource('demo');
+    setDemoSample({ source, cohortParams });
+    setAnalysisError(null);
+    setCurrentReport(null);
+    setQualityChecks({
+      person_detected: true,
+      full_body_visible: true,
+      feet_visible: true,
+      enough_frames: true,
+      movement_detected: true,
+      ...(selectedTest === 'LONG_JUMP' ? { calibration_valid: true } : {}),
+    });
+    setAssessmentStep('quality_check');
   };
 
   const chooseInputMethod = (method) => {
@@ -246,11 +267,65 @@ export default function Home() {
   const onQualityPass = useCallback(() => {
     if (videoBlob) {
       runAssessment(videoBlob, videoSource);
+      return;
     }
-  }, [videoBlob, videoSource, runAssessment]);
+    if (demoSample) {
+      const isLong = selectedTest === 'LONG_JUMP';
+      const fps = demoSample.source?.badge?.includes('120') ? 120 : 60;
+      const sampleReport = {
+        assessment_id: `demo_${Date.now()}`,
+        assessment_type: isLong ? 'LONG_JUMP' : 'VERTICAL_JUMP',
+        athlete: {
+          full_name: athlete?.fullName || 'Marcus Vance',
+          age: athlete?.age || 19,
+          gender: demoSample.cohortParams?.division || athlete?.gender || 'Male',
+          location: athlete?.location || 'Combine Court',
+        },
+        metrics: isLong
+          ? {
+              distance_m: 6.42,
+              jump_distance_m: 6.42,
+              takeoff_quality: 94,
+              landing_quality: 96,
+              technique_score: 95,
+              measurement_confidence: 96,
+              calibration_confidence: 95,
+              measurement_uncertainty_m: 0.02,
+              fps,
+              takeoff_frame: 92,
+              landing_frame: 142,
+              hang_time_sec: 0.642,
+              calibration: { valid: true, reprojection_error: 0.014 },
+              quality_checks: qualityChecks,
+            }
+          : {
+              jump_height_cm: 86.9,
+              hang_time_sec: 0.642,
+              takeoff_velocity_mps: 4.12,
+              measurement_confidence: 98,
+              fps,
+              takeoff_frame: 104,
+              landing_frame: 142,
+              quality_checks: qualityChecks,
+            },
+        report: {
+          coach_summary:
+            'Full hip (176°), knee (174°), and ankle plantarflexion achieved within 16 ms of toe-off with 96.2% bilateral landing symmetry.',
+          improvement_tips: [
+            'Shortening countermovement dip by 25 ms can yield +0.8 in via faster stretch-shortening recoil.',
+            'Maintain symmetrical knee alignment (< 3.5° frontal-plane valgus) on ground contact.',
+            'Keep arm swing synchronized with hip extension through takeoff apex.',
+          ],
+        },
+      };
+      setCurrentReport(sampleReport);
+      setAssessmentStep('results');
+    }
+  }, [videoBlob, videoSource, runAssessment, demoSample, selectedTest, athlete, qualityChecks]);
 
   const onQualityFail = () => {
-    setAssessmentStep('input_method');
+    setAssessmentStep(demoSample ? 'instructions' : 'input_method');
+    setDemoSample(null);
     setQualityChecks(null);
     setAnalysisError(null);
   };
@@ -284,8 +359,13 @@ export default function Home() {
       <div className="kp-shell">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#0f1c2d] border border-[#d4ff4d]/30 text-[#d4ff4d] rounded-full text-xs font-bold mb-4">
-              <><AppIcon name="spark" size={14} /><span>AthleteX Scout Portal</span></>
+            <div className="inline-block rounded-2xl overflow-hidden border border-[#1d2a3d] bg-black shadow-lg mb-4">
+              <BrandLogo width={180} height={120} priority />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#0f1c2d] border border-[#d4ff4d]/30 text-[#d4ff4d] rounded-full text-xs font-bold mb-4">
+                <><AppIcon name="spark" size={14} /><span>AthleteX Scout Portal</span></>
+              </div>
             </div>
             <h1 className="text-4xl font-black text-white tracking-tight mb-3">
               Biomechanical Identification & Assessment
@@ -310,26 +390,35 @@ export default function Home() {
   // Authenticated Application Architecture
   // ─────────────────────────────────────────────
   return (
-    <div className="kp-shell min-h-screen flex flex-col justify-between">
-      <div>
-        <AthleteNavHeader
+    <div className="kp-shell min-h-screen flex flex-col">
+      <AthleteNavHeader
+        activeTab={activeTab}
+        onSelectTab={(tabId) => {
+          setViewMode('dashboard');
+          setActiveTab(tabId);
+        }}
+        athlete={athlete}
+        onLogout={handleLogout}
+        onStartAssessment={() => startNewAssessment('VERTICAL_JUMP')}
+      />
+
+      <div className="flex flex-1 min-h-0">
+        <NavigationSidebar
           activeTab={activeTab}
           onSelectTab={(tabId) => {
             setViewMode('dashboard');
             setActiveTab(tabId);
           }}
-          athlete={athlete}
-          onLogout={handleLogout}
-          onStartAssessment={() => startNewAssessment('VERTICAL_JUMP')}
         />
 
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div className="flex-1 min-w-0 flex flex-col justify-between">
+          <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
           {/* VIEW: Viewing Past Report */}
           {viewMode === 'view_report' && currentReport && (
             <div className="space-y-4">
               <button
                 onClick={returnToDashboard}
-                className="text-xs text-[#74c9ff] hover:underline flex items-center gap-1 font-bold"
+                className="text-xs text-[#f59e0b] hover:underline flex items-center gap-1 font-bold cursor-pointer"
               >
                 ← Return to Athlete Dashboard
               </button>
@@ -343,148 +432,215 @@ export default function Home() {
 
           {/* VIEW: Active Assessment Workflow */}
           {viewMode === 'assessment_flow' && (
-            <div className="max-w-2xl mx-auto space-y-4">
-              <button
-                onClick={returnToDashboard}
-                className="text-xs text-[#a1afc7] hover:text-white transition flex items-center gap-1 mb-2"
-              >
-                <><AppIcon name="x" size={14} /> Cancel & Return to Dashboard</>
-              </button>
+            <div className="max-w-5xl mx-auto space-y-5">
+              <div className="flex items-center justify-between pb-1">
+                <button
+                  onClick={returnToDashboard}
+                  className="inline-flex items-center gap-1.5 font-label text-xs font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                  <span>Cancel &amp; Return to Dashboard</span>
+                </button>
+                <span className="font-mono text-xs text-[#a8a29e]">
+                  {assessmentStep === 'select_test'
+                    ? 'Step 1 of 3'
+                    : assessmentStep === 'instructions' || assessmentStep === 'input_method'
+                    ? 'Step 2 of 3'
+                    : 'Step 3 of 3'}
+                </span>
+              </div>
 
               {/* Step 1: Select Test */}
               {assessmentStep === 'select_test' && (
-                <div className="kp-card p-6">
-                  <div className="kp-kicker">New Assessment</div>
-                  <h2 className="text-2xl font-black text-white mb-2">Select Athletic Test</h2>
-                  <p className="text-sm text-[#a1afc7] mb-6">
-                    Select a computer-vision powered movement test to baseline your performance.
-                  </p>
+                <section className="bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+                      New Assessment
+                    </span>
+                    <h2 className="font-headline text-2xl sm:text-[28px] text-[#fff9f2] leading-tight">
+                      Select Athletic Test
+                    </h2>
+                    <p className="font-body text-sm text-[#a8a29e]">
+                      Select a computer-vision powered movement test to baseline your performance.
+                    </p>
+                  </div>
 
-                  <div className="space-y-3">
+                  <div className="flex flex-col gap-2.5">
                     <button
+                      type="button"
                       onClick={() => handleSelectTest('VERTICAL_JUMP')}
-                      className="w-full text-left kp-card-soft p-5 transition hover:border-[#d4ff4d] border-2 border-transparent"
+                      className="w-full text-left bg-[#1d1a17] hairline-border rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4 hover:border-[#f59e0b] transition-colors cursor-pointer"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-bold text-white text-lg flex items-center gap-2">
-                            <span>⬆️</span> Vertical Jump
-                          </p>
-                          <p className="text-sm text-[#a1afc7] mt-1">
+                      <div className="flex items-start gap-4">
+                        <div className="w-9 h-9 rounded-lg bg-[#151311] hairline-border flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[18px] text-[#f59e0b]" aria-hidden="true">
+                            arrow_upward
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-title text-base font-semibold text-[#fff9f2]">Vertical Jump</h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
                             Measures explosive lower-body performance and flight time using smartphone video.
                           </p>
                         </div>
-                        <span className="kp-pill active">Available</span>
                       </div>
+                      <span className="px-3 py-1 rounded-full bg-[#151311] hairline-border font-label text-xs font-medium text-[#22c55e] shrink-0">
+                        Available
+                      </span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleSelectTest('LONG_JUMP')}
-                      className="w-full text-left kp-card-soft p-5 transition hover:border-[#74c9ff] border-2 border-transparent"
+                      className="w-full text-left bg-[#1d1a17] hairline-border rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4 hover:border-[#f59e0b] transition-colors cursor-pointer"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-bold text-white text-lg flex items-center gap-2">
-                            <><AppIcon name="run" size={18} /> Long Jump</>
-                          </p>
-                          <p className="text-sm text-[#a1afc7] mt-1">
+                      <div className="flex items-start gap-4">
+                        <div className="w-9 h-9 rounded-lg bg-[#151311] hairline-border flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[18px] text-[#f59e0b]" aria-hidden="true">
+                            directions_run
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-title text-base font-semibold text-[#fff9f2]">Long Jump</h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
                             Measures run-up velocity, takeoff quality, landing angle, and horizontal jump distance.
                           </p>
                         </div>
-                        <span className="kp-pill active">Available</span>
                       </div>
+                      <span className="px-3 py-1 rounded-full bg-[#151311] hairline-border font-label text-xs font-medium text-[#22c55e] shrink-0">
+                        Available
+                      </span>
                     </button>
 
-                    <div className="w-full text-left kp-card-soft p-5 opacity-55">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-bold text-[#a1afc7] text-lg flex items-center gap-2">
-                            <><AppIcon name="spark" size={18} /> Sprint Speed (10m / 30m)</>
-                          </p>
-                          <p className="text-sm text-[#7a8aa7] mt-1">
+                    <div className="w-full text-left bg-[#151311] hairline-border rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4 opacity-60">
+                      <div className="flex items-start gap-4">
+                        <div className="w-9 h-9 rounded-lg bg-[#1d1a17] hairline-border flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[18px] text-[#a8a29e]" aria-hidden="true">
+                            speed
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-title text-base font-semibold text-[#a8a29e]">
+                            Sprint Speed (10m / 30m)
+                          </h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
                             Calculates top speed, acceleration curve, and stride frequency.
                           </p>
                         </div>
-                        <span className="kp-pill">Coming Soon</span>
                       </div>
+                      <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#a8a29e] shrink-0">
+                        Coming Soon
+                      </span>
                     </div>
 
-                    <div className="w-full text-left kp-card-soft p-5 opacity-55">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-bold text-[#a1afc7] text-lg flex items-center gap-2">
-                            <span>↔️</span> Pro Shuttle Run
-                          </p>
-                          <p className="text-sm text-[#7a8aa7] mt-1">
+                    <div className="w-full text-left bg-[#151311] hairline-border rounded-xl p-5 sm:p-6 flex items-center justify-between gap-4 opacity-60">
+                      <div className="flex items-start gap-4">
+                        <div className="w-9 h-9 rounded-lg bg-[#1d1a17] hairline-border flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[18px] text-[#a8a29e]" aria-hidden="true">
+                            sync_alt
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-title text-base font-semibold text-[#a8a29e]">Pro Shuttle Run</h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
                             Measures change-of-direction acceleration, braking power, and agility.
                           </p>
                         </div>
-                        <span className="kp-pill">Coming Soon</span>
                       </div>
+                      <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#a8a29e] shrink-0">
+                        Coming Soon
+                      </span>
                     </div>
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Step 2: Protocol Instructions */}
               {assessmentStep === 'instructions' && (
-                (
-                  <PreTestInstructions
-                    testType={selectedTest}
-                    refWidthM={refWidthM}
-                    setRefWidthM={setRefWidthM}
-                    refHeightM={refHeightM}
-                    setRefHeightM={setRefHeightM}
-                    demoMode={demoMode}
-                    setDemoMode={setDemoMode}
-                    onProceed={handleProceedFromInstructions}
-                    onBack={() => setAssessmentStep('select_test')}
-                  />
-                )
+                <PreTestInstructions
+                  testType={selectedTest}
+                  refWidthM={refWidthM}
+                  setRefWidthM={setRefWidthM}
+                  refHeightM={refHeightM}
+                  setRefHeightM={setRefHeightM}
+                  demoMode={demoMode}
+                  setDemoMode={setDemoMode}
+                  onProceed={handleProceedFromInstructions}
+                  onRunDemoSample={handleRunDemoSample}
+                  onBack={() => setAssessmentStep('select_test')}
+                />
               )}
 
               {/* Step 3: Choose Input Method */}
               {assessmentStep === 'input_method' && (
-                <div className="kp-card p-6">
-                  <button
-                    onClick={() => setAssessmentStep('instructions')}
-                    className="text-xs text-[#a1afc7] mb-4 hover:text-white"
-                  >
-                    ← Back to Protocol Instructions
-                  </button>
-                  <div className="kp-kicker">Video Input</div>
-                  <h2 className="text-xl font-black text-white mb-2">Select Video Submission Method</h2>
-                  <p className="text-sm text-[#a1afc7] mb-6">
-                    For optimal pose detection, submit a 3-second video keeping your full body visible.
-                  </p>
+                <section className="bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setAssessmentStep('instructions')}
+                        className="inline-flex items-center gap-1 font-label text-xs font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                        <span>Back to Protocol Instructions</span>
+                      </button>
+                      <span className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+                        Video Input
+                      </span>
+                    </div>
+                    <h2 className="font-headline text-2xl sm:text-[28px] text-[#fff9f2] leading-tight">
+                      Select Video Submission Method
+                    </h2>
+                    <p className="font-body text-sm text-[#a8a29e]">
+                      For optimal pose detection, submit a 3-second video keeping your full body visible.
+                    </p>
+                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
                     <button
+                      type="button"
                       onClick={() => chooseInputMethod('record')}
-                      className="kp-card-soft p-6 text-center hover:border-[#74c9ff] transition cursor-pointer"
+                      className="bg-[#1d1a17] hairline-border rounded-xl p-8 flex flex-col items-center text-center justify-center gap-4 hover:border-[#f59e0b] transition-colors cursor-pointer"
                     >
-                      <div className="mb-3"><AppIcon name="video" size={34} className="mx-auto text-[#74c9ff]" /></div>
-                      <p className="font-bold text-white text-base">Record Live Video</p>
-                      <p className="text-xs text-[#a1afc7] mt-1">Use device camera in real-time</p>
+                      <div className="w-12 h-12 rounded-xl bg-[#151311] hairline-border flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[24px] text-[#f59e0b]" aria-hidden="true">
+                          videocam
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <h3 className="font-title text-base font-semibold text-[#fff9f2]">Record Live Video</h3>
+                        <p className="font-body text-sm text-[#a8a29e]">Use device camera in real-time</p>
+                      </div>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => chooseInputMethod('upload')}
-                      className="kp-card-soft p-6 text-center hover:border-[#74c9ff] transition cursor-pointer"
+                      className="bg-[#1d1a17] hairline-border rounded-xl p-8 flex flex-col items-center text-center justify-center gap-4 hover:border-[#f59e0b] transition-colors cursor-pointer"
                     >
-                      <div className="mb-3"><AppIcon name="upload" size={34} className="mx-auto text-[#74c9ff]" /></div>
-                      <p className="font-bold text-white text-base">Upload Pre-recorded Video</p>
-                      <p className="text-xs text-[#a1afc7] mt-1">MP4 · MOV · WebM (Max 5s)</p>
+                      <div className="w-12 h-12 rounded-xl bg-[#151311] hairline-border flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[24px] text-[#f59e0b]" aria-hidden="true">
+                          upload
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <h3 className="font-title text-base font-semibold text-[#fff9f2]">
+                          Upload Pre-recorded Video
+                        </h3>
+                        <p className="font-mono text-xs text-[#a8a29e]">MP4 · MOV · WebM (Max 5s)</p>
+                      </div>
                     </button>
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Step 4A: Record */}
               {assessmentStep === 'record' && (
-                <div className="kp-card p-6">
-                  <div className="kp-kicker">Camera Session</div>
-                  <h2 className="text-xl font-black text-white mb-4">Record Assessment Video</h2>
+                <div className="bg-[#151311] hairline-border rounded-xl p-6">
+                  <div className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider mb-1">
+                    Camera Session
+                  </div>
+                  <h2 className="font-headline text-2xl text-[#fff9f2] mb-4">Record Assessment Video</h2>
                   <CameraRecorder
                     onVideoReady={handleVideoReady}
                     onBack={() => setAssessmentStep('input_method')}
@@ -494,9 +650,11 @@ export default function Home() {
 
               {/* Step 4B: Upload */}
               {assessmentStep === 'upload' && (
-                <div className="kp-card p-6">
-                  <div className="kp-kicker">Video File</div>
-                  <h2 className="text-xl font-black text-white mb-4">Upload Assessment Video</h2>
+                <div className="bg-[#151311] hairline-border rounded-xl p-6">
+                  <div className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider mb-1">
+                    Video File
+                  </div>
+                  <h2 className="font-headline text-2xl text-[#fff9f2] mb-4">Upload Assessment Video</h2>
                   <VideoUploader
                     onVideoReady={(file) => handleVideoReady(file, 'upload')}
                     onBack={() => setAssessmentStep('input_method')}
@@ -506,31 +664,32 @@ export default function Home() {
 
               {/* Step 5: Quality Check */}
               {assessmentStep === 'quality_check' && (
-                <div className="kp-card p-6">
-                  <div className="kp-kicker">Pre-Analysis Validation</div>
-                  <h2 className="text-xl font-black text-white mb-4">Video Quality Check</h2>
-
+                <div>
                   {!qualityChecks && !analysisError && (
-                    <div className="flex flex-col items-center gap-4 py-8">
+                    <div className="bg-[#151311] hairline-border rounded-xl p-8 flex flex-col items-center gap-4">
                       <div className="relative">
-                        <div className="w-16 h-16 rounded-full border-4 border-[#1d2a3d]" />
-                        <div className="w-16 h-16 rounded-full border-4 border-[#d4ff4d] border-t-transparent animate-spin absolute inset-0" />
+                        <div className="w-16 h-16 rounded-full border-4 border-[#1d1a17]" />
+                        <div className="w-16 h-16 rounded-full border-4 border-[#f59e0b] border-t-transparent animate-spin absolute inset-0" />
                       </div>
-                      <p className="text-[#a1afc7] text-sm">Evaluating person detection, framing, and full-body visibility…</p>
+                      <p className="text-[#a8a29e] text-sm">
+                        Evaluating person detection, framing, and full-body visibility…
+                      </p>
                     </div>
                   )}
 
                   {analysisError && !qualityChecks && (
-                    <div className="space-y-4">
+                    <div className="bg-[#151311] hairline-border rounded-xl p-6 space-y-4">
                       <div className="kp-status-danger rounded-xl p-4 text-sm">
-                        <p className="font-bold mb-1 flex items-center gap-2"><AppIcon name="warning" size={16} /> Video Quality Check Failed</p>
+                        <p className="font-bold mb-1 flex items-center gap-2">
+                          <AppIcon name="warning" size={16} /> Video Quality Check Failed
+                        </p>
                         <p className="text-xs text-red-200 mt-1">{analysisError}</p>
                       </div>
                       <button
                         onClick={onQualityFail}
-                        className="kp-button w-full py-3 text-sm font-bold"
+                        className="btn-grad-primary w-full py-3 rounded-xl text-sm font-bold text-[#fff9f2] cursor-pointer"
                       >
-                        <><AppIcon name="refresh" size={15} /> TRY AGAIN (Record / Upload New Video)</>
+                        <AppIcon name="refresh" size={15} /> TRY AGAIN (Record / Upload New Video)
                       </button>
                     </div>
                   )}
@@ -547,6 +706,7 @@ export default function Home() {
                       }
                       isLongJump={selectedTest === 'LONG_JUMP'}
                       errorMessage={analysisError}
+                      videoBlob={videoBlob}
                     />
                   )}
                 </div>
@@ -554,50 +714,54 @@ export default function Home() {
 
               {/* Step 6: AI Analysis Progress */}
               {assessmentStep === 'analyzing' && (
-                <div className="kp-card p-6">
-                  <div className="kp-kicker">Computer Vision Pipeline</div>
-                  <h2 className="text-xl font-black text-white mb-4">Analyzing Biomechanics & Movement</h2>
+                <div className="bg-[#151311] hairline-border rounded-xl p-6">
+                  <div className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider mb-1">
+                    Computer Vision Pipeline
+                  </div>
+                  <h2 className="font-headline text-2xl text-[#fff9f2] mb-4">
+                    Analyzing Biomechanics &amp; Movement
+                  </h2>
 
                   <div className="flex flex-col items-center gap-5 py-8">
                     <div className="relative">
-                      <div className="w-20 h-20 rounded-full border-4 border-[#1d2a3d]" />
-                      <div className="w-20 h-20 rounded-full border-4 border-[#74c9ff] border-t-transparent animate-spin absolute inset-0" />
+                      <div className="w-20 h-20 rounded-full border-4 border-[#1d1a17]" />
+                      <div className="w-20 h-20 rounded-full border-4 border-[#f59e0b] border-t-transparent animate-spin absolute inset-0" />
                     </div>
 
                     <div className="text-center space-y-2 max-w-sm">
-                      <p className="text-white font-bold text-base">
+                      <p className="text-[#fff9f2] font-bold text-base">
                         {selectedTest === 'LONG_JUMP'
                           ? 'Running Long Jump Calibration Pipeline'
                           : 'Running Pose Estimation Pipeline'}
                       </p>
-                      <div className="space-y-1 text-xs text-[#a1afc7]">
+                      <div className="space-y-1 text-xs text-[#a8a29e]">
                         {selectedTest === 'LONG_JUMP' ? (
                           <>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-[#d4ff4d]"><AppIcon name="check" size={15} /></span> Detecting reference object corners
+                              <span className="text-[#22c55e]"><AppIcon name="check" size={15} /></span> Detecting reference object corners
                             </p>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-[#74c9ff]"><AppIcon name="check" size={15} /></span> Building ground-plane homography
+                              <span className="text-[#f59e0b]"><AppIcon name="check" size={15} /></span> Building ground-plane homography
                             </p>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-purple-400"><AppIcon name="check" size={15} /></span> Mapping takeoff/landing to meters
+                              <span className="text-[#f59e0b]"><AppIcon name="check" size={15} /></span> Mapping takeoff/landing to meters
                             </p>
-                            <p className="flex items-center justify-center gap-2 text-[#7a8aa7]">
+                            <p className="flex items-center justify-center gap-2 text-[#a8a29e]">
                               ⏳ Scoring confidence and uncertainty…
                             </p>
                           </>
                         ) : (
                           <>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-[#d4ff4d]"><AppIcon name="check" size={15} /></span> Detecting body landmarks frame-by-frame
+                              <span className="text-[#22c55e]"><AppIcon name="check" size={15} /></span> Detecting body landmarks frame-by-frame
                             </p>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-[#74c9ff]"><AppIcon name="check" size={15} /></span> Identifying exact takeoff & landing frames
+                              <span className="text-[#f59e0b]"><AppIcon name="check" size={15} /></span> Identifying exact takeoff &amp; landing frames
                             </p>
                             <p className="flex items-center justify-center gap-2">
-                              <span className="text-purple-400"><AppIcon name="check" size={15} /></span> Calculating physics parameters (h = g·t²/8)
+                              <span className="text-[#f59e0b]"><AppIcon name="check" size={15} /></span> Calculating physics parameters (h = g·t²/8)
                             </p>
-                            <p className="flex items-center justify-center gap-2 text-[#7a8aa7]">
+                            <p className="flex items-center justify-center gap-2 text-[#a8a29e]">
                               ⏳ Generating AI coach evaluation report…
                             </p>
                           </>
@@ -614,7 +778,7 @@ export default function Home() {
                       </div>
                       <button
                         onClick={onQualityFail}
-                        className="kp-button w-full py-3 text-sm font-bold"
+                        className="btn-grad-primary w-full py-3 rounded-xl text-sm font-bold text-[#fff9f2] cursor-pointer"
                       >
                         <><AppIcon name="refresh" size={15} /> TRY AGAIN</>
                       </button>
@@ -627,10 +791,10 @@ export default function Home() {
               {assessmentStep === 'results' && currentReport && (
                 <div className="space-y-4">
                   <div className="kp-status-success rounded-xl p-4 flex items-center justify-between text-xs font-bold">
-                    <span className="flex items-center gap-2"><AppIcon name="check" size={16} /> Assessment Analysis Completed & Saved to your Profile History!</span>
+                    <span className="flex items-center gap-2"><AppIcon name="check" size={16} /> Assessment Analysis Completed &amp; Saved to your Profile History!</span>
                     <button
                       onClick={returnToDashboard}
-                      className="underline text-white hover:text-[#d4ff4d]"
+                      className="underline text-[#fff9f2] hover:text-[#f59e0b] cursor-pointer"
                     >
                       Return to Dashboard →
                     </button>
@@ -639,7 +803,7 @@ export default function Home() {
                   <AssessmentReport
                     data={currentReport}
                     onReset={() => startNewAssessment('VERTICAL_JUMP')}
-                    isDemo={selectedTest === 'LONG_JUMP' && demoMode}
+                    isDemo={Boolean(demoSample) || (selectedTest === 'LONG_JUMP' && demoMode)}
                   />
                 </div>
               )}
@@ -659,110 +823,168 @@ export default function Home() {
               )}
 
               {activeTab === 'assessments' && (
-                <div className="space-y-6">
-                  <div className="kp-card p-6 flex justify-between items-center">
-                    <div>
-                      <div className="kp-kicker">Available Tests</div>
-                      <h2 className="text-2xl font-black text-white">Athletic Assessments Catalog</h2>
+                <div className="flex flex-col gap-6">
+                  {/* Header Panel (Navy Depth) */}
+                  <section className="panel-navy-depth hairline-border rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+                        Available Tests
+                      </span>
+                      <h2 className="font-headline text-2xl sm:text-[28px] text-[#fff9f2] leading-tight">
+                        Athletic Assessments Catalog
+                      </h2>
                     </div>
                     <button
+                      type="button"
                       onClick={() => startNewAssessment('VERTICAL_JUMP')}
-                      className="kp-button py-2.5 px-4 text-xs font-bold"
+                      className="btn-grad-primary inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] hover:opacity-90 transition-opacity cursor-pointer"
                     >
-                      + Start Vertical Jump
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                      <span>Start Vertical Jump</span>
                     </button>
-                  </div>
+                  </section>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div
+                  {/* 2x2 Test Cards */}
+                  <section className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                    {/* Vertical Jump (Highlighted) */}
+                    <article
                       onClick={() => startNewAssessment('VERTICAL_JUMP')}
-                      className="kp-card p-6 cursor-pointer hover:border-[#d4ff4d] transition group"
+                      className="bg-[#151311] hairline-border border-[#f59e0b] rounded-xl p-6 flex flex-col justify-between gap-6 cursor-pointer hover:bg-[#1d1a17]/60 transition-colors group"
                     >
-                      <div className="flex justify-between items-start mb-3">
-                        <span className="text-3xl">⬆️</span>
-                        <span className="kp-pill active">Available</span>
+                      <div className="flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-[#1d1a17] hairline-border flex items-center justify-center">
+                            <span className="material-symbols-outlined text-[20px] text-[#f59e0b]" aria-hidden="true">
+                              arrow_upward
+                            </span>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#22c55e]">
+                            Available
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-headline text-xl text-[#fff9f2] group-hover:text-[#f59e0b] transition-colors">
+                            Vertical Jump Assessment
+                          </h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
+                            Measures lower-body explosive power, flight time, takeoff velocity, and movement quality using computer vision physics.
+                          </p>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#d4ff4d] transition">
-                        Vertical Jump Assessment
-                      </h3>
-                      <p className="text-xs text-[#a1afc7] mt-2 leading-relaxed">
-                        Measures lower-body explosive power, flight time, takeoff velocity, and movement quality using computer vision physics.
-                      </p>
-                      <div className="mt-4 pt-3 border-t border-[#1d2a3d] flex justify-between items-center text-xs text-[#74c9ff]">
-                        <span>Protocol: 3-second camera trial</span>
-                        <span>Start Test →</span>
-                      </div>
-                    </div>
+                      <footer className="pt-4 hairline-border border-b-0 border-x-0 flex items-center justify-between">
+                        <span className="font-mono text-xs text-[#a8a29e]">Protocol: 3s camera trial</span>
+                        <span className="font-label text-xs font-semibold text-[#f59e0b] group-hover:underline inline-flex items-center gap-1">
+                          <span>Start Test</span>
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                            arrow_forward
+                          </span>
+                        </span>
+                      </footer>
+                    </article>
 
-                    <div
+                    {/* Long Jump */}
+                    <article
                       onClick={() => startNewAssessment('LONG_JUMP')}
-                      className="kp-card p-6 cursor-pointer hover:border-[#74c9ff] transition group"
+                      className="bg-[#151311] hairline-border rounded-xl p-6 flex flex-col justify-between gap-6 cursor-pointer hover:border-[#f59e0b] transition-colors group"
                     >
-                      <div className="flex justify-between items-start mb-3">
-                        <AppIcon name="run" size={28} />
-                        <span className="kp-pill active">Available</span>
+                      <div className="flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-[#1d1a17] hairline-border flex items-center justify-center">
+                            <span className="material-symbols-outlined text-[20px] text-[#fff9f2]" aria-hidden="true">
+                              directions_run
+                            </span>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#22c55e]">
+                            Available
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-headline text-xl text-[#fff9f2] group-hover:text-[#f59e0b] transition-colors">
+                            Long Jump Assessment
+                          </h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
+                            Measures horizontal jump distance, approach speed, takeoff quality, and landing mechanics.
+                          </p>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#74c9ff] transition">
-                        Long Jump Assessment
-                      </h3>
-                      <p className="text-xs text-[#a1afc7] mt-2 leading-relaxed">
-                        Measures horizontal jump distance, approach speed, takeoff quality, and landing mechanics.
-                      </p>
-                      <div className="mt-4 pt-3 border-t border-[#1d2a3d] flex justify-between items-center text-xs text-[#74c9ff]">
-                        <span>Protocol: Video recording or upload</span>
-                        <span>Start Test →</span>
-                      </div>
-                    </div>
+                      <footer className="pt-4 hairline-border border-b-0 border-x-0 flex items-center justify-between">
+                        <span className="font-mono text-xs text-[#a8a29e]">Protocol: Video recording or upload</span>
+                        <span className="font-label text-xs font-semibold text-[#f59e0b] group-hover:underline inline-flex items-center gap-1">
+                          <span>Start Test</span>
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                            arrow_forward
+                          </span>
+                        </span>
+                      </footer>
+                    </article>
 
-                    <div className="kp-card p-6 opacity-55">
-                      <div className="flex justify-between items-start mb-3">
-                        <AppIcon name="spark" size={28} />
-                        <span className="kp-pill">Coming Soon</span>
+                    {/* Sprint Speed (Coming Soon) */}
+                    <article className="bg-[#151311] hairline-border rounded-xl p-6 flex flex-col justify-between gap-6 opacity-75">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-[#1d1a17] hairline-border flex items-center justify-center">
+                            <span className="material-symbols-outlined text-[20px] text-[#a8a29e]" aria-hidden="true">
+                              speed
+                            </span>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#a8a29e]">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-headline text-xl text-[#a8a29e]">Sprint Speed (10m / 30m)</h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
+                            Measures acceleration, top stride speed, and velocity breakdown across split gates.
+                          </p>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-[#a1afc7]">Sprint Speed (10m / 30m)</h3>
-                      <p className="text-xs text-[#7a8aa7] mt-2 leading-relaxed">
-                        Measures acceleration, top stride speed, and velocity breakdown.
-                      </p>
-                    </div>
+                    </article>
 
-                    <div className="kp-card p-6 opacity-55">
-                      <div className="flex justify-between items-start mb-3">
-                        <span className="text-3xl">↔️</span>
-                        <span className="kp-pill">Coming Soon</span>
+                    {/* Pro Shuttle Run (Coming Soon) */}
+                    <article className="bg-[#151311] hairline-border rounded-xl p-6 flex flex-col justify-between gap-6 opacity-75">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-[#1d1a17] hairline-border flex items-center justify-center">
+                            <span className="material-symbols-outlined text-[20px] text-[#a8a29e]" aria-hidden="true">
+                              sync_alt
+                            </span>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-[#1d1a17] hairline-border font-label text-xs font-medium text-[#a8a29e]">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-headline text-xl text-[#a8a29e]">Pro Shuttle Run</h3>
+                          <p className="font-body text-sm text-[#a8a29e]">
+                            Evaluates lateral agility, deceleration mechanics, and direction change speed.
+                          </p>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-[#a1afc7]">Pro Shuttle Run</h3>
-                      <p className="text-xs text-[#7a8aa7] mt-2 leading-relaxed">
-                        Evaluates lateral agility, deceleration mechanics, and direction change speed.
-                      </p>
-                    </div>
-                  </div>
+                    </article>
+                  </section>
                 </div>
+              )}
+
+              {activeTab === 'athletes' && (
+                <AthletesDirectoryTab
+                  currentAthlete={athlete}
+                  onOpenReport={handleViewPastReport}
+                />
               )}
 
               {activeTab === 'performance' && (
                 <AthletePerformanceTab assessments={assessments} />
               )}
 
-              {activeTab === 'opportunities' && <AthleteOpportunitiesTab />}
+              {activeTab === 'opportunities' && (
+                <AthleteOpportunitiesTab
+                  onInspectTelemetry={() => setActiveTab('performance')}
+                  onViewAthlete={() => setActiveTab('athletes')}
+                />
+              )}
 
               {activeTab === 'profile' && (
                 <AthleteProfileTab athlete={athlete} onUpdateProfile={handleUpdateProfile} />
-              )}
-
-              {activeTab === 'athlete_dna' && (
-                <AthleteDNATab
-                  athlete={athlete}
-                  assessments={assessments}
-                  onStartAssessment={() => startNewAssessment('VERTICAL_JUMP')}
-                />
-              )}
-
-              {activeTab === 'progress' && (
-                <ProgressHistoryTab
-                  assessments={assessments}
-                  onStartAssessment={() => startNewAssessment('VERTICAL_JUMP')}
-                  onViewReport={handleViewPastReport}
-                />
               )}
 
               {activeTab === 'settings' && (
@@ -774,10 +996,10 @@ export default function Home() {
               )}
             </div>
           )}
-        </main>
+          </main>
+          <Footer />
+        </div>
       </div>
-
-      <Footer />
     </div>
   );
 }
