@@ -169,7 +169,8 @@ export default function ScoutWorkspace({ scout, onLogout }) {
       <div className="flex flex-1 min-h-0">
         <NavigationSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-        <main className="flex-1 min-w-0 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+        <main className="flex-1 min-w-0 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+          <div key={activeTab} className="section-float-in space-y-6">
           {activeTab === 'overview' && (
             <>
               <div className="panel-navy-depth hairline-border rounded-xl p-6">
@@ -278,6 +279,7 @@ export default function ScoutWorkspace({ scout, onLogout }) {
               </div>
             </div>
           )}
+          </div>
         </main>
       </div>
 

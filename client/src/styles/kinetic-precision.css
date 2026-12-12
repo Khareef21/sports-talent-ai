@@ -556,8 +556,21 @@ textarea:focus-visible {
   transition: background .16s ease, color .16s ease;
 }
 .kp-dropdown-item:hover { background: #1d1a17; color: #f59e0b; }
+@keyframes section-float-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.section-float-in {
+  animation: section-float-in 340ms cubic-bezier(0.2, 0, 0, 1);
+}
 @media (prefers-reduced-motion: reduce) {
-  .kp-card-hoverable, .kp-button-cta, .kp-dropdown-enter { transition: none; animation: none; }
+  .kp-card-hoverable, .kp-button-cta, .kp-dropdown-enter, .section-float-in { transition: none; animation: none; }
 }
 
 /* Stitch Design System Tokens & Utilities */

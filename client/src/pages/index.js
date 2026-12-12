@@ -356,27 +356,34 @@ export default function Home() {
   // ─────────────────────────────────────────────
   if (!athlete) {
     return (
-      <div className="kp-shell">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <div className="inline-block rounded-2xl overflow-hidden border border-[#1d2a3d] bg-black shadow-lg mb-4">
+      <div className="kp-shell min-h-screen flex flex-col justify-between">
+        <main className="w-full max-w-[680px] mx-auto px-6 py-10 flex-1 flex flex-col items-center justify-center gap-8">
+          <header className="flex flex-col items-center text-center gap-4">
+            <div className="inline-flex items-center justify-center rounded-xl overflow-hidden hairline-border bg-black shadow-lg">
               <BrandLogo width={180} height={120} priority />
             </div>
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#0f1c2d] border border-[#d4ff4d]/30 text-[#d4ff4d] rounded-full text-xs font-bold mb-4">
-                <><AppIcon name="spark" size={14} /><span>AthleteX Scout Portal</span></>
-              </div>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1d1a17] hairline-border">
+              <span className="material-symbols-outlined text-[16px] text-[#f59e0b]" aria-hidden="true">
+                auto_awesome
+              </span>
+              <span className="font-label text-xs font-medium text-[#f59e0b]">
+                AthleteX Scout Portal
+              </span>
             </div>
-            <h1 className="text-4xl font-black text-white tracking-tight mb-3">
-              Biomechanical Identification & Assessment
-            </h1>
-            <p className="text-sm text-[#a1afc7]">
-              Create an athlete profile to access computer-vision performance analysis and explainable reports.
-            </p>
-          </div>
+
+            <div className="flex flex-col items-center gap-2">
+              <h1 className="font-display text-3xl sm:text-[40px] sm:leading-[46px] text-[#fff9f2] tracking-[-0.02em] text-balance">
+                Biomechanical Identification &amp; Assessment
+              </h1>
+              <p className="font-body text-sm text-[#a8a29e] max-w-prose text-pretty">
+                Create an athlete profile to access computer-vision performance analysis and explainable reports.
+              </p>
+            </div>
+          </header>
 
           <AuthView onAuthenticate={handleAuthenticate} onLogin={handleLogin} />
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -415,7 +422,7 @@ export default function Home() {
           <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
           {/* VIEW: Viewing Past Report */}
           {viewMode === 'view_report' && currentReport && (
-            <div className="space-y-4">
+            <div key={currentReport.id || 'report'} className="space-y-4 section-float-in">
               <button
                 onClick={returnToDashboard}
                 className="text-xs text-[#f59e0b] hover:underline flex items-center gap-1 font-bold cursor-pointer"
@@ -436,12 +443,12 @@ export default function Home() {
               <div className="flex items-center justify-between pb-1">
                 <button
                   onClick={returnToDashboard}
-                  className="inline-flex items-center gap-1.5 font-label text-xs font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-label text-sm font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
                   <span>Cancel &amp; Return to Dashboard</span>
                 </button>
-                <span className="font-mono text-xs text-[#a8a29e]">
+                <span className="inline-flex items-center px-3 py-1 rounded bg-[#1d1a17] hairline-border font-mono text-xs text-[#a8a29e] tabular-nums">
                   {assessmentStep === 'select_test'
                     ? 'Step 1 of 3'
                     : assessmentStep === 'instructions' || assessmentStep === 'input_method'
@@ -450,6 +457,7 @@ export default function Home() {
                 </span>
               </div>
 
+              <div key={assessmentStep} className="section-float-in">
               {/* Step 1: Select Test */}
               {assessmentStep === 'select_test' && (
                 <section className="bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6">
@@ -636,11 +644,15 @@ export default function Home() {
 
               {/* Step 4A: Record */}
               {assessmentStep === 'record' && (
-                <div className="bg-[#151311] hairline-border rounded-xl p-6">
-                  <div className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider mb-1">
-                    Camera Session
+                <div className="bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+                      Camera Session
+                    </span>
+                    <h2 className="font-headline text-2xl sm:text-[28px] sm:leading-[34px] text-[#fff9f2]">
+                      Record Assessment Video
+                    </h2>
                   </div>
-                  <h2 className="font-headline text-2xl text-[#fff9f2] mb-4">Record Assessment Video</h2>
                   <CameraRecorder
                     onVideoReady={handleVideoReady}
                     onBack={() => setAssessmentStep('input_method')}
@@ -650,11 +662,15 @@ export default function Home() {
 
               {/* Step 4B: Upload */}
               {assessmentStep === 'upload' && (
-                <div className="bg-[#151311] hairline-border rounded-xl p-6">
-                  <div className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider mb-1">
-                    Video File
+                <div className="bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+                      Video File
+                    </span>
+                    <h2 className="font-headline text-2xl sm:text-[28px] sm:leading-[34px] text-[#fff9f2]">
+                      Upload Assessment Video
+                    </h2>
                   </div>
-                  <h2 className="font-headline text-2xl text-[#fff9f2] mb-4">Upload Assessment Video</h2>
                   <VideoUploader
                     onVideoReady={(file) => handleVideoReady(file, 'upload')}
                     onBack={() => setAssessmentStep('input_method')}
@@ -807,12 +823,13 @@ export default function Home() {
                   />
                 </div>
               )}
+              </div>
             </div>
           )}
 
           {/* VIEW: Main Authenticated Dashboard */}
           {viewMode === 'dashboard' && (
-            <div>
+            <div key={activeTab} className="section-float-in">
               {activeTab === 'overview' && (
                 <OverviewTab
                   athlete={athlete}

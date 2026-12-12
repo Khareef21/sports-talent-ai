@@ -155,34 +155,53 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
     elapsed >= RECORDING_LIMIT_SEC - 5
       ? 'text-red-400'
       : elapsed >= RECOMMENDED_SEC
-      ? 'text-yellow-400'
-      : 'text-green-400';
+      ? 'text-[#f59e0b]'
+      : 'text-[#22c55e]';
+
+  const tipIcons = ['straighten', 'accessibility_new', 'photo_camera', 'trending_up'];
 
   return (
-    <div className="space-y-4">
-      {/* Instructions */}
-      <div className="bg-blue-950/40 border border-blue-800/50 rounded-xl p-4">
-        <p className="text-xs text-blue-400 font-semibold uppercase mb-2">Recording Tips</p>
-        <div className="grid grid-cols-2 gap-2">
-          {INSTRUCTIONS.map((tip) => (
-            <div key={tip.text} className="flex items-center gap-2 text-xs text-gray-300">
-              <AppIcon name={tip.icon} size={15} className="text-[#74c9ff] shrink-0" />
-              <span>{tip.text}</span>
+    <div className="flex flex-col gap-6">
+      {/* Navy Depth Recording Tips Panel */}
+      <section
+        aria-label="Recording Tips"
+        className="panel-navy-depth hairline-border rounded-xl p-6 flex flex-col gap-4"
+      >
+        <h3 className="font-label text-xs font-semibold text-[#f59e0b] uppercase tracking-wider">
+          Recording Tips
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {INSTRUCTIONS.map((tip, idx) => (
+            <div key={tip.text} className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-[#f59e0b]" aria-hidden="true">
+                {tipIcons[idx] || 'check_circle'}
+              </span>
+              <span className="font-body text-sm text-[#fff9f2]">{tip.text}</span>
             </div>
           ))}
         </div>
-        <p className="text-xs text-blue-300 mt-2 font-medium">
-          <span className="inline-flex items-center gap-1.5"><AppIcon name="target" size={14} /> Maximum recording duration: 60 seconds (1 minute).</span>
-        </p>
-      </div>
+
+        <div className="flex items-center gap-2 pt-3 border-t border-[rgba(255,249,242,0.08)]">
+          <span className="material-symbols-outlined text-[18px] text-[#f59e0b]" aria-hidden="true">
+            timer
+          </span>
+          <p className="font-label text-sm font-semibold text-[#fff9f2]">
+            Maximum recording duration: 60 seconds (1 minute).
+          </p>
+        </div>
+      </section>
 
       {error && (
-        <div className="bg-red-950/60 border border-red-700 rounded-xl p-4 text-sm text-red-300">
-          <p className="font-semibold mb-1 flex items-center gap-2"><AppIcon name="warning" size={15} /> Camera Error</p>
-          <p>{error}</p>
+        <div className="kp-status-danger rounded-xl p-4 text-sm">
+          <p className="font-semibold mb-1 flex items-center gap-2">
+            <AppIcon name="warning" size={15} /> Camera Error
+          </p>
+          <p className="text-xs text-red-200">{error}</p>
           <button
+            type="button"
             onClick={onBack}
-            className="mt-2 text-xs underline text-red-400 hover:text-red-300"
+            className="mt-2 text-xs underline text-[#f59e0b] hover:text-[#fff9f2] cursor-pointer"
           >
             ← Use Upload Video instead
           </button>
@@ -191,7 +210,10 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
 
       {/* Video element — hidden when in preview */}
       {phase !== 'preview' && (
-        <div className="relative aspect-video bg-black rounded-xl overflow-hidden border border-gray-800">
+        <section
+          aria-label="Camera Preview"
+          className="relative aspect-video w-full bg-[#0b0a09] hairline-border rounded-xl overflow-hidden"
+        >
           <video
             ref={videoRef}
             autoPlay
@@ -204,7 +226,7 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
           {(phase === 'streaming' || phase === 'recording') && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div
-                className="border-2 border-dashed border-white/30 rounded-lg"
+                className="border-2 border-dashed border-[rgba(255,249,242,0.35)] rounded-lg"
                 style={{ width: '60%', height: '85%' }}
               />
             </div>
@@ -212,9 +234,9 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
 
           {/* Recording indicator */}
           {phase === 'recording' && (
-            <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/70 rounded-full px-3 py-1">
+            <div className="absolute top-3 right-3 flex items-center gap-2 bg-[#0b0a09]/85 hairline-border rounded-full px-3 py-1">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-              <span className={`text-sm font-mono font-bold ${timerColor}`}>
+              <span className={`text-sm font-mono font-bold tabular-nums ${timerColor}`}>
                 {elapsed.toFixed(1)}s / 60s
               </span>
             </div>
@@ -222,19 +244,23 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
 
           {/* Idle state */}
           {phase === 'idle' && !error && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
-              <svg className="w-12 h-12 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.069A1 1 0 0121 8.876V15.124a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
-              </svg>
-              <p className="text-sm">Camera preview will appear here</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-8">
+              <div className="w-12 h-12 rounded-xl bg-[#1d1a17] hairline-border flex items-center justify-center">
+                <span className="material-symbols-outlined text-[24px] text-[#a8a29e]" aria-hidden="true">
+                  videocam
+                </span>
+              </div>
+              <p className="font-body text-sm text-[#a8a29e] text-center">
+                Camera preview will appear here
+              </p>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* Preview */}
       {phase === 'preview' && videoUrl && (
-        <div className="relative aspect-video bg-black rounded-xl overflow-hidden border border-green-800">
+        <div className="relative aspect-video w-full bg-[#0b0a09] hairline-border border-[#22c55e]/60 rounded-xl overflow-hidden">
           <video
             ref={previewRef}
             src={videoUrl}
@@ -242,77 +268,88 @@ export default function CameraRecorder({ onVideoReady, onBack }) {
             loop
             className="w-full h-full object-contain"
           />
-          <div className="absolute top-3 left-3 bg-green-600/90 text-white text-xs font-bold px-2 py-1 rounded-full">
-            <><AppIcon name="check" size={15} /> Recorded ({elapsed.toFixed(1)}s)</>
+          <div className="absolute top-3 left-3 bg-[#151311]/90 hairline-border text-[#22c55e] font-mono text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 tabular-nums">
+            <AppIcon name="check" size={14} /> Recorded ({elapsed.toFixed(1)}s)
           </div>
         </div>
       )}
 
-      {/* Controls */}
-      <div className="flex gap-3">
-        {phase === 'idle' && !error && (
-          <button
-            onClick={startCamera}
-            className="flex-1 bg-blue-600 hover:bg-blue-500 transition py-3 rounded-xl font-bold flex items-center justify-center gap-2"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.069A1 1 0 0121 8.876V15.124a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
-            </svg>
-            Enable Camera
-          </button>
-        )}
-
-        {phase === 'streaming' && (
-          <button
-            onClick={startRecording}
-            className="flex-1 bg-red-600 hover:bg-red-500 transition py-3 rounded-xl font-bold flex items-center justify-center gap-2"
-          >
-            <span className="w-3 h-3 rounded-full bg-white" />
-            Start Recording
-          </button>
-        )}
-
-        {phase === 'recording' && (
-          <button
-            onClick={stopRecording}
-            className="flex-1 bg-yellow-600 hover:bg-yellow-500 transition py-3 rounded-xl font-bold flex items-center justify-center gap-2"
-          >
-            <span className="w-3 h-3 rounded bg-white" />
-            Stop Recording
-          </button>
-        )}
-
-        {phase === 'stopping' && (
-          <div className="flex-1 bg-gray-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 opacity-70">
-            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            Processing...
-          </div>
-        )}
-
-        {phase === 'preview' && (
-          <>
+      {/* Actions */}
+      <div className="flex flex-col items-center gap-4 pt-1">
+        <div className="flex w-full gap-3">
+          {phase === 'idle' && !error && (
             <button
-              onClick={retake}
-              className="flex-1 bg-gray-700 hover:bg-gray-600 transition py-3 rounded-xl font-bold"
+              type="button"
+              onClick={startCamera}
+              className="btn-grad-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] cursor-pointer"
             >
-              <><AppIcon name="refresh" size={15} /> Retake</>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                videocam
+              </span>
+              <span>Start Camera Preview</span>
             </button>
+          )}
+
+          {phase === 'streaming' && (
             <button
-              onClick={continueToAnalysis}
-              className="flex-1 bg-green-600 hover:bg-green-500 transition py-3 rounded-xl font-bold"
+              type="button"
+              onClick={startRecording}
+              className="btn-grad-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] hover:opacity-90 transition cursor-pointer"
             >
-              <><AppIcon name="check" size={15} /> Analyze</>
+              <span className="w-3 h-3 rounded-full bg-red-500" />
+              <span>Begin 60s Recording</span>
             </button>
-          </>
-        )}
+          )}
+
+          {phase === 'recording' && (
+            <button
+              type="button"
+              onClick={stopRecording}
+              className="bg-[#1d1a17] hairline-border border-[#f59e0b] w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold text-[#f59e0b] hover:bg-[#151311] transition cursor-pointer"
+            >
+              <span className="w-3 h-3 rounded bg-[#f59e0b]" />
+              <span>Stop Recording</span>
+            </button>
+          )}
+
+          {phase === 'stopping' && (
+            <div className="bg-[#1d1a17] hairline-border w-full py-3.5 rounded-xl font-label text-sm font-semibold text-[#a8a29e] flex items-center justify-center gap-2 opacity-75">
+              <span className="w-4 h-4 border-2 border-[#f59e0b] border-t-transparent rounded-full animate-spin" />
+              <span>Processing…</span>
+            </div>
+          )}
+
+          {phase === 'preview' && (
+            <>
+              <button
+                type="button"
+                onClick={retake}
+                className="flex-1 bg-[#1d1a17] hairline-border hover:bg-[#151311] transition py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <AppIcon name="refresh" size={15} /> Retake
+              </button>
+              <button
+                type="button"
+                onClick={continueToAnalysis}
+                className="btn-grad-primary flex-1 hover:opacity-90 transition py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <AppIcon name="check" size={15} /> Analyze
+              </button>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center justify-center gap-1.5 font-label text-sm font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            arrow_back
+          </span>
+          <span>Back</span>
+        </button>
       </div>
-
-      <button
-        onClick={onBack}
-        className="w-full text-sm text-gray-500 hover:text-gray-300 transition py-1"
-      >
-        ← Back
-      </button>
     </div>
   );
 }

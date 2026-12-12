@@ -97,71 +97,103 @@ export default function VideoUploader({ onVideoReady, onBack }) {
   const canContinue = videoFile && !durationError && !error && duration !== null && duration <= MAX_DURATION_SEC;
 
   return (
-    <div className="space-y-4">
-      {/* Format hint */}
-      <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 text-sm">
-        <p className="text-blue-400 font-semibold mb-1 flex items-center gap-2"><AppIcon name="report" size={15} /> Video Requirements</p>
-        <ul className="text-gray-400 space-y-0.5 text-xs">
+    <div className="flex flex-col gap-6">
+      {/* Navy Depth Video Requirements Panel */}
+      <section
+        aria-label="Video Requirements"
+        className="panel-navy-depth hairline-border rounded-xl p-6 flex flex-col gap-2"
+      >
+        <div className="flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px] text-[#f59e0b]" aria-hidden="true">
+            description
+          </span>
+          <h3 className="font-title text-base font-semibold text-[#fff9f2]">Video Requirements</h3>
+        </div>
+
+        <ul className="flex flex-col gap-1 font-body text-sm text-[#a8a29e] pl-1">
           <li>• Formats: MP4, MOV, WebM</li>
           <li>• Duration: Up to 1 minute (60 seconds max)</li>
           <li>• Full body visible, both feet in frame</li>
           <li>• One clear assessment attempt</li>
         </ul>
-      </div>
+      </section>
 
       {/* Drop zone — shown when no file selected */}
       {!videoFile && (
         <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           onClick={() => inputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+          className={`bg-[#1d1a17] border border-dashed rounded-xl p-8 min-h-[220px] flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors ${
             dragOver
-              ? 'border-blue-500 bg-blue-950/40'
-              : 'border-gray-700 hover:border-gray-500 bg-gray-800/30'
+              ? 'border-[#f59e0b] bg-[#1d1a17]/80'
+              : 'border-[#2a2724] hover:border-[#f59e0b]'
           }`}
         >
-          <div className="flex flex-col items-center gap-3">
-            <svg className="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <div>
-              <p className="text-white font-semibold">Drop video here</p>
-              <p className="text-gray-400 text-sm mt-1">or <span className="text-blue-400 underline">browse files</span></p>
-            </div>
-            <p className="text-xs text-gray-600">MP4 · MOV · WebM · Max 1 minute (60s)</p>
+          <span className="material-symbols-outlined text-[40px] text-[#a8a29e]" aria-hidden="true">
+            cloud_upload
+          </span>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <p className="font-title text-base font-semibold text-[#fff9f2]">Drop video here</p>
+            <p className="font-body text-sm text-[#a8a29e]">
+              or{' '}
+              <span className="font-label font-semibold text-[#f59e0b] underline">
+                browse files
+              </span>
+            </p>
           </div>
+          <span className="font-mono text-xs text-[#a8a29e]">
+            MP4 · MOV · WebM · Max 1 minute (60s)
+          </span>
           <input
             ref={inputRef}
             type="file"
             accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
             onChange={onInputChange}
-            className="hidden"
+            className="sr-only"
           />
         </div>
       )}
 
       {/* Errors */}
       {error && (
-        <div className="bg-red-950/60 border border-red-700 rounded-xl p-3 text-sm text-red-300">
-          <p className="font-semibold flex items-center gap-2"><AppIcon name="warning" size={15} /> {error}</p>
-          <button onClick={retake} className="mt-1 text-xs underline text-red-400">Try another file</button>
+        <div className="kp-status-danger rounded-xl p-4 text-sm">
+          <p className="font-semibold flex items-center gap-2">
+            <AppIcon name="warning" size={15} /> {error}
+          </p>
+          <button
+            type="button"
+            onClick={retake}
+            className="mt-1.5 text-xs underline text-[#f59e0b] hover:text-[#fff9f2] cursor-pointer"
+          >
+            Try another file
+          </button>
         </div>
       )}
 
       {durationError && (
-        <div className="bg-red-950/60 border border-red-700 rounded-xl p-3 text-sm text-red-300">
-          <p className="font-semibold flex items-center gap-2"><AppIcon name="trend" size={15} /> {durationError}</p>
-          <button onClick={retake} className="mt-1 text-xs underline text-red-400">Choose another file</button>
+        <div className="kp-status-danger rounded-xl p-4 text-sm">
+          <p className="font-semibold flex items-center gap-2">
+            <AppIcon name="trend" size={15} /> {durationError}
+          </p>
+          <button
+            type="button"
+            onClick={retake}
+            className="mt-1.5 text-xs underline text-[#f59e0b] hover:text-[#fff9f2] cursor-pointer"
+          >
+            Choose another file
+          </button>
         </div>
       )}
 
       {/* Preview */}
       {videoUrl && videoFile && (
         <div className="space-y-3">
-          <div className="relative bg-black rounded-xl overflow-hidden border border-gray-700 aspect-video">
+          <div className="relative bg-[#0b0a09] hairline-border rounded-xl overflow-hidden aspect-video">
             <video
               ref={previewRef}
               src={videoUrl}
@@ -170,15 +202,19 @@ export default function VideoUploader({ onVideoReady, onBack }) {
               className="w-full h-full object-contain"
             />
           </div>
-          <div className="bg-gray-800/60 rounded-xl p-3 flex justify-between text-sm">
-            <div>
-              <p className="text-xs text-gray-500">File</p>
-              <p className="text-white font-medium truncate max-w-[180px]">{videoFile.name}</p>
+          <div className="bg-[#1d1a17] hairline-border rounded-xl p-3.5 flex justify-between items-center text-sm">
+            <div className="min-w-0">
+              <p className="font-label text-[11px] uppercase text-[#a8a29e]">File</p>
+              <p className="text-[#fff9f2] font-medium truncate max-w-[220px]">{videoFile.name}</p>
             </div>
             {duration !== null && (
               <div className="text-right">
-                <p className="text-xs text-gray-500">Duration</p>
-                <p className={`font-bold ${duration <= MAX_DURATION_SEC ? 'text-green-400' : 'text-red-400'}`}>
+                <p className="font-label text-[11px] uppercase text-[#a8a29e]">Duration</p>
+                <p
+                  className={`font-mono font-semibold tabular-nums ${
+                    duration <= MAX_DURATION_SEC ? 'text-[#22c55e]' : 'text-red-400'
+                  }`}
+                >
                   {formatDuration(duration)}
                 </p>
               </div>
@@ -188,34 +224,42 @@ export default function VideoUploader({ onVideoReady, onBack }) {
       )}
 
       {/* Actions */}
-      <div className="flex gap-3">
-        {videoFile && (
+      <div className="flex flex-col items-center gap-4 pt-1">
+        <div className="flex w-full gap-3">
+          {videoFile && (
+            <button
+              type="button"
+              onClick={retake}
+              className="flex-1 bg-[#1d1a17] hairline-border hover:bg-[#151311] transition py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <AppIcon name="refresh" size={15} /> Choose Another
+            </button>
+          )}
           <button
-            onClick={retake}
-            className="flex-1 bg-gray-700 hover:bg-gray-600 transition py-3 rounded-xl font-bold text-sm"
+            type="button"
+            onClick={() => canContinue && onVideoReady(videoFile, 'upload')}
+            disabled={!canContinue}
+            className={`flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold transition ${
+              canContinue
+                ? 'btn-grad-primary text-[#fff9f2] hover:opacity-90 cursor-pointer'
+                : 'bg-[#1d1a17] hairline-border text-[#a8a29e] cursor-not-allowed'
+            }`}
           >
-            <><AppIcon name="refresh" size={15} /> Choose Another</>
+            <span>Analyze</span>
           </button>
-        )}
+        </div>
+
         <button
-          onClick={() => canContinue && onVideoReady(videoFile, 'upload')}
-          disabled={!canContinue}
-          className={`flex-1 py-3 rounded-xl font-bold transition text-sm ${
-            canContinue
-              ? 'bg-green-600 hover:bg-green-500 text-white'
-              : 'bg-gray-700 opacity-40 cursor-not-allowed text-gray-400'
-          }`}
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center justify-center gap-1.5 font-label text-sm font-semibold text-[#a8a29e] hover:text-[#fff9f2] transition-colors cursor-pointer"
         >
-          <><AppIcon name="check" size={15} /> Analyze</>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            arrow_back
+          </span>
+          <span>Back</span>
         </button>
       </div>
-
-      <button
-        onClick={onBack}
-        className="w-full text-sm text-gray-500 hover:text-gray-300 transition py-1"
-      >
-        ← Back
-      </button>
     </div>
   );
 }

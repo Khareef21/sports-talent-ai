@@ -73,198 +73,285 @@ export default function AuthView({ onAuthenticate, onLogin }) {
     }
   };
 
+  const inputClass =
+    'w-full rounded-xl bg-[#1d1a17] hairline-border px-4 py-3 font-body text-sm text-[#fff9f2] placeholder:text-[#a8a29e] focus:outline-none focus:border-[#f59e0b] focus:ring-2 focus:ring-[#f59e0b]/25 transition';
+  const labelClass = 'font-label text-xs font-medium text-[#a8a29e] mb-1.5 block';
+
   return (
-    <div className="max-w-md mx-auto my-8">
-      <div className="kp-card p-6">
-        <div className="flex items-center justify-between mb-6 border-b border-[#1d2a3d] pb-4">
-          <div>
-            <div className="kp-kicker">Authenticated Portal</div>
-            <h2 className="text-2xl font-black text-white">
-              {mode === 'signup' ? 'Create Your Portal Profile' : 'Athlete Sign In'}
-            </h2>
+    <section
+      aria-label={mode === 'signup' ? 'Portal Profile Registration' : 'Athlete Portal Sign In'}
+      className="w-full max-w-[540px] mx-auto bg-[#151311] hairline-border rounded-xl p-6 sm:p-8 flex flex-col gap-6"
+    >
+      {/* Card Header + Mode Toggle */}
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[rgba(255,249,242,0.08)]">
+        <div className="flex flex-col gap-1">
+          <div className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#22c55e]" aria-hidden="true" />
+            <span className="font-label text-xs font-medium text-[#22c55e] uppercase tracking-wider">
+              Authenticated Portal
+            </span>
           </div>
-          <div className="flex bg-[#0b1220] p-1 rounded-lg border border-[#1d2a3d]">
-            <button
-              onClick={() => setMode('signup')}
-              className={`px-3 py-1 text-xs font-bold rounded-md transition ${
-                mode === 'signup' ? 'bg-[#74c9ff] text-[#06121a]' : 'text-[#a1afc7]'
-              }`}
-            >
-              Sign Up
-            </button>
-            <button
-              onClick={() => setMode('login')}
-              className={`px-3 py-1 text-xs font-bold rounded-md transition ${
-                mode === 'login' ? 'bg-[#74c9ff] text-[#06121a]' : 'text-[#a1afc7]'
-              }`}
-            >
-              Log In
-            </button>
-          </div>
+          <h2 className="font-headline text-2xl sm:text-[28px] sm:leading-[34px] text-[#fff9f2]">
+            {mode === 'signup' ? 'Create Your Portal Profile' : 'Athlete Sign In'}
+          </h2>
         </div>
 
-        {mode === 'signup' ? (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Portal Type *</label>
-              <select value={form.role} onChange={(e) => handleChange('role', e.target.value)} className="kp-select">
-                <option value="athlete">Athlete</option>
-                <option value="scout">Scouting Team</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Full Name *</label>
-              <input
-                type="text"
-                placeholder="e.g. Rahul Sharma"
-                value={form.fullName}
-                onChange={(e) => handleChange('fullName', e.target.value)}
-                className="kp-input"
-              />
-              {errors.fullName && <p className="text-xs text-[#ffb4c1] mt-1">{errors.fullName}</p>}
-            </div>
+        <div
+          role="tablist"
+          aria-label="Portal Authentication Mode"
+          className="bg-[#1d1a17] hairline-border rounded-lg p-1 inline-flex items-center gap-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'signup'}
+            onClick={() => setMode('signup')}
+            className={`px-3 py-1.5 rounded-md font-label text-xs transition cursor-pointer ${
+              mode === 'signup'
+                ? 'btn-grad-primary font-semibold text-[#fff9f2]'
+                : 'font-medium text-[#a8a29e] hover:text-[#fff9f2]'
+            }`}
+          >
+            Sign Up
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            onClick={() => setMode('login')}
+            className={`px-3 py-1.5 rounded-md font-label text-xs transition cursor-pointer ${
+              mode === 'login'
+                ? 'btn-grad-primary font-semibold text-[#fff9f2]'
+                : 'font-medium text-[#a8a29e] hover:text-[#fff9f2]'
+            }`}
+          >
+            Log In
+          </button>
+        </div>
+      </div>
 
-            {form.role === 'athlete' && <div className="grid grid-cols-2 gap-3">
+      {mode === 'signup' ? (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div>
+            <label htmlFor="signup-portal-type" className={labelClass}>
+              Portal Type *
+            </label>
+            <select
+              id="signup-portal-type"
+              value={form.role}
+              onChange={(e) => handleChange('role', e.target.value)}
+              className={inputClass}
+            >
+              <option value="athlete">Athlete</option>
+              <option value="scout">Scouting Team</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="signup-full-name" className={labelClass}>
+              Full Name *
+            </label>
+            <input
+              id="signup-full-name"
+              type="text"
+              placeholder="e.g. Rahul Sharma"
+              value={form.fullName}
+              onChange={(e) => handleChange('fullName', e.target.value)}
+              className={inputClass}
+            />
+            {errors.fullName && <p className="text-xs text-[#f87171] mt-1.5">{errors.fullName}</p>}
+          </div>
+
+          {form.role === 'athlete' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Age *</label>
+                <label htmlFor="signup-age" className={labelClass}>
+                  Age *
+                </label>
                 <input
+                  id="signup-age"
                   type="number"
                   min="5"
                   max="80"
                   placeholder="e.g. 18"
                   value={form.age}
                   onChange={(e) => handleChange('age', e.target.value)}
-                  className="kp-input"
+                  className={`${inputClass} tabular-nums`}
                 />
-                {errors.age && <p className="text-xs text-[#ffb4c1] mt-1">{errors.age}</p>}
+                {errors.age && <p className="text-xs text-[#f87171] mt-1.5">{errors.age}</p>}
               </div>
 
               <div>
-                <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Gender *</label>
+                <label htmlFor="signup-gender" className={labelClass}>
+                  Gender *
+                </label>
                 <select
+                  id="signup-gender"
                   value={form.gender}
                   onChange={(e) => handleChange('gender', e.target.value)}
-                  className="kp-select"
+                  className={inputClass}
                 >
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                 </select>
               </div>
-            </div>}
-
-            <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">State / District *</label>
-              <input
-                type="text"
-                placeholder="e.g. Bangalore, Karnataka"
-                value={form.location}
-                onChange={(e) => handleChange('location', e.target.value)}
-                className="kp-input"
-              />
-              {errors.location && <p className="text-xs text-[#ffb4c1] mt-1">{errors.location}</p>}
             </div>
+          )}
 
-            {form.role === 'scout' && <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Recruiter ID *</label>
+          <div>
+            <label htmlFor="signup-location" className={labelClass}>
+              State / District *
+            </label>
+            <input
+              id="signup-location"
+              type="text"
+              placeholder="e.g. Bangalore, Karnataka"
+              value={form.location}
+              onChange={(e) => handleChange('location', e.target.value)}
+              className={inputClass}
+            />
+            {errors.location && <p className="text-xs text-[#f87171] mt-1.5">{errors.location}</p>}
+          </div>
+
+          {form.role === 'scout' && (
+            <div>
+              <label htmlFor="signup-recruiter-id" className={labelClass}>
+                Recruiter ID *
+              </label>
               <input
+                id="signup-recruiter-id"
                 type="text"
                 placeholder="e.g. REC-1024"
                 value={form.recruiterId}
                 onChange={(e) => handleChange('recruiterId', e.target.value)}
-                className="kp-input"
+                className={inputClass}
               />
-              {errors.recruiterId && <p className="text-xs text-[#ffb4c1] mt-1">{errors.recruiterId}</p>}
-            </div>}
+              {errors.recruiterId && <p className="text-xs text-[#f87171] mt-1.5">{errors.recruiterId}</p>}
+            </div>
+          )}
 
-            {form.role === 'scout' && <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Organization Name *</label>
+          {form.role === 'scout' && (
+            <div>
+              <label htmlFor="signup-organization" className={labelClass}>
+                Organization Name *
+              </label>
               <input
+                id="signup-organization"
                 type="text"
                 placeholder="e.g. Horizon Talent Group"
                 value={form.organizationName}
                 onChange={(e) => handleChange('organizationName', e.target.value)}
-                className="kp-input"
+                className={inputClass}
               />
-              {errors.organizationName && <p className="text-xs text-[#ffb4c1] mt-1">{errors.organizationName}</p>}
-            </div>}
-
-            <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Primary Sport *</label>
-              <select
-                value={form.primarySport}
-                onChange={(e) => handleChange('primarySport', e.target.value)}
-                className="kp-select"
-              >
-                {PRIMARY_SPORTS_OPTIONS.map((sport) => (
-                  <option key={sport} value={sport}>
-                    {sport}
-                  </option>
-                ))}
-              </select>
+              {errors.organizationName && (
+                <p className="text-xs text-[#f87171] mt-1.5">{errors.organizationName}</p>
+              )}
             </div>
+          )}
 
-            <button type="submit" className="kp-button w-full mt-2 py-3 text-base">
-              Create Profile
+          <div>
+            <label htmlFor="signup-sport" className={labelClass}>
+              Primary Sport *
+            </label>
+            <select
+              id="signup-sport"
+              value={form.primarySport}
+              onChange={(e) => handleChange('primarySport', e.target.value)}
+              className={inputClass}
+            >
+              {PRIMARY_SPORTS_OPTIONS.map((sport) => (
+                <option key={sport} value={sport}>
+                  {sport}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              className="btn-grad-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] cursor-pointer"
+            >
+              <span>Create Profile</span>
             </button>
-          </form>
-        ) : (
-          <form onSubmit={handleQuickLogin} className="space-y-4">
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleQuickLogin} className="flex flex-col gap-4">
+          <div>
+            <label htmlFor="login-portal-type" className={labelClass}>
+              Portal Type
+            </label>
+            <select
+              id="login-portal-type"
+              value={form.role}
+              onChange={(e) => handleChange('role', e.target.value)}
+              className={inputClass}
+            >
+              <option value="athlete">Athlete</option>
+              <option value="scout">Scouting Team</option>
+            </select>
+          </div>
+
+          <p className="font-body text-sm text-[#a8a29e]">
+            {form.role === 'scout'
+              ? 'Use your recruiter credentials to access the scouting workspace.'
+              : 'Enter your registered name to access your athlete dashboard and past performance records.'}
+          </p>
+
+          <div>
+            <label htmlFor="login-athlete-name" className={labelClass}>
+              {form.role === 'scout' ? 'Recruiter Name' : 'Athlete Name'}
+            </label>
+            <input
+              id="login-athlete-name"
+              type="text"
+              placeholder="Enter your registered name"
+              value={form.fullName}
+              onChange={(e) => handleChange('fullName', e.target.value)}
+              className={inputClass}
+            />
+            {errors.fullName && <p className="text-xs text-[#f87171] mt-1.5">{errors.fullName}</p>}
+          </div>
+
+          {form.role === 'scout' && (
             <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Portal Type</label>
-              <select value={form.role} onChange={(e) => handleChange('role', e.target.value)} className="kp-select">
-                <option value="athlete">Athlete</option>
-                <option value="scout">Scouting Team</option>
-              </select>
-            </div>
-            <p className="text-xs text-[#a1afc7] mb-2">
-              {form.role === 'scout'
-                ? 'Use your recruiter credentials to access the scouting workspace.'
-                : 'Enter your registered name to access your athlete dashboard and past performance records.'}
-            </p>
-            <div>
-              <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">
-                {form.role === 'scout' ? 'Recruiter Name' : 'Athlete Name'}
+              <label htmlFor="login-recruiter-id" className={labelClass}>
+                Recruiter ID
               </label>
               <input
+                id="login-recruiter-id"
                 type="text"
-                placeholder="Enter your registered name"
-                value={form.fullName}
-                onChange={(e) => handleChange('fullName', e.target.value)}
-                className="kp-input"
+                placeholder="e.g. REC-1024"
+                value={form.recruiterId}
+                onChange={(e) => handleChange('recruiterId', e.target.value)}
+                className={inputClass}
               />
-              {errors.fullName && <p className="text-xs text-[#ffb4c1] mt-1">{errors.fullName}</p>}
+              {errors.recruiterId && <p className="text-xs text-[#f87171] mt-1.5">{errors.recruiterId}</p>}
             </div>
+          )}
 
-            {form.role === 'scout' && (
-              <div>
-                <label className="text-xs text-[#a1afc7] font-semibold mb-1 block">Recruiter ID</label>
-                <input
-                  type="text"
-                  placeholder="e.g. REC-1024"
-                  value={form.recruiterId}
-                  onChange={(e) => handleChange('recruiterId', e.target.value)}
-                  className="kp-input"
-                />
-                {errors.recruiterId && <p className="text-xs text-[#ffb4c1] mt-1">{errors.recruiterId}</p>}
-              </div>
-            )}
-
-            <button type="submit" className="kp-button w-full py-3 text-base">
-              {form.role === 'scout' ? 'Log In to Scout Workspace →' : 'Log In to Dashboard →'}
+          <div className="pt-2 flex flex-col items-center gap-4">
+            <button
+              type="submit"
+              className="btn-grad-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label text-sm font-semibold text-[#fff9f2] hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] cursor-pointer"
+            >
+              <span>{form.role === 'scout' ? 'Log In to Scout Workspace' : 'Log In to Dashboard'}</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                arrow_forward
+              </span>
             </button>
 
-            <div className="text-center pt-2">
-              <button
-                type="button"
-                onClick={() => setMode('signup')}
-                className="text-xs text-[#74c9ff] hover:underline"
-              >
-                Don&apos;t have an account? Create one now
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
+            <button
+              type="button"
+              onClick={() => setMode('signup')}
+              className="font-label text-sm font-semibold text-[#f59e0b] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] rounded cursor-pointer"
+            >
+              Don&apos;t have an account? Create one now
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
