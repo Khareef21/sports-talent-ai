@@ -5,7 +5,7 @@
     "client"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=client",
+    "dev": "node scripts/dev-stack.mjs",
     "build": "npm run build --workspace=client",
     "start": "npm run start --workspace=client",
     "lint": "npm run lint --workspace=client"
